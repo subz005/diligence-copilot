@@ -16,7 +16,7 @@ jobs:
           cache: pip
           cache-dependency-path: constraints.txt
       - name: Install PyTorch without the large GPU files
-        run: pip install -c constraints.txt torch --index-url https://download.pytorch.org/whl/cpu
+        run: pip install --no-deps -c constraints.txt torch --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -c constraints.txt -e ".[dev]"
       - run: ruff check . && ruff format --check .
       - run: mypy
