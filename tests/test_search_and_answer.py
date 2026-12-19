@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
 from typing import Any
 
+import numpy as np
 import pytest
 
 from conftest import FakeLanguageModel, FakeModels
@@ -11,7 +13,7 @@ from diligence_copilot.answer import (
     LanguageModelError,
     answer_question,
     explain_change,
-    is_supported,
+    supporting_citations,
 )
 from diligence_copilot.compare import compare
 from diligence_copilot.filing import Block
@@ -117,12 +119,48 @@ def test_statements_the_lines_do_not_back_are_removed(
 
 def test_statements_that_fail_the_entailment_check_are_removed(models: FakeModels) -> None:
     models.supported = False
-    assert not is_supported("Tariffs helped us.", [Citation(TEXT, 0)], models)
+    assert not supporting_citations("Tariffs helped us.", [Citation(TEXT, 0)], models)
 
 
 def test_years_around_a_quote_may_be_mentioned(models: FakeModels) -> None:
-    assert is_supported("In 2025 tariffs cost $5 million.", [Citation(TEXT, 0)], models)
-    assert not is_supported("In 2019 tariffs cost $5 million.", [Citation(TEXT, 0)], models)
+    assert supporting_citations("In 2025 tariffs cost $5 million.", [Citation(TEXT, 0)], models)
+    assert not supporting_citations("In 2019 tariffs cost $5 million.", [Citation(TEXT, 0)], models)
+
+
+class PickyModels(FakeModels):
+    """Supports a claim only when a quote contains every one of these words."""
+
+    def __init__(self, *words: str) -> None:
+        self.words = words
+
+    def entailment(self, pairs: Sequence[tuple[str, str]]) -> np.ndarray:
+        return np.array([0.9 if all(w in quote for w in self.words) else 0.1 for quote, _ in pairs])
+
+
+def test_lines_that_do_not_back_the_statement_are_not_cited() -> None:
+    both = [Citation(TEXT, 0), Citation(TEXT, 1)]
+    assert supporting_citations("Tariffs were costly.", both, PickyModels("Tariffs")) == both[:1]
+
+
+def test_lines_that_only_work_together_are_all_cited() -> None:
+    both = [Citation(TEXT, 0), Citation(TEXT, 1)]
+    assert supporting_citations("Tariffs may raise prices.", both, PickyModels("Tariffs", "raise")) == both
+
+
+def test_a_line_holding_a_figure_is_kept() -> None:
+    both = [Citation(TEXT, 0), Citation(TEXT, 1)]
+    assert supporting_citations("Prices rise after $5 million.", both, PickyModels("raise")) == both
+
+
+def test_a_repeated_statement_is_shown_once_with_all_its_sources(models: FakeModels) -> None:
+    other = Passage(2, 2026, "1A", "Trade", False, ("Tariffs cost us $5 million.",))
+    same = [{"text": "Tariffs cost money.", "lines": [1]}, {"text": "tariffs cost money", "lines": [3]}]
+    model = FakeLanguageModel(json.dumps({"answered": True, "statements": same}))
+    answer = answer_question("Costs?", [TEXT, other], model, models)
+    assert [(s.text, [c.passage.year for c in s.citations]) for s in answer.statements] == [
+        ("Tariffs cost money.", [2025, 2026])
+    ]
+    assert answer.removed == 0
 
 
 def test_no_answer(models: FakeModels) -> None:

@@ -136,25 +136,36 @@ def answer_question(
     if not reply.answered:
         return Answer([], 0)
 
-    kept: list[Statement] = []
+    kept: dict[str, Statement] = {}
+    removed = 0
     for statement in reply.statements:
-        citations = [numbered[n - 1] for n in dict.fromkeys(statement.lines) if 1 <= n <= len(numbered)]
-        if is_supported(statement.text, citations, checker):
-            kept.append(Statement(statement.text, citations))
-    return Answer(kept, len(reply.statements) - len(kept))
+        named = [numbered[n - 1] for n in dict.fromkeys(statement.lines) if 1 <= n <= len(numbered)]
+        citations = supporting_citations(statement.text, named, checker)
+        if not citations:
+            removed += 1
+            continue
+        # Both reports often say the same thing; show it once, with every source.
+        same = kept.setdefault(statement.text.strip(" .").lower(), Statement(statement.text, []))
+        same.citations.extend(c for c in citations if c not in same.citations)
+    return Answer(list(kept.values()), removed)
 
 
-def is_supported(text: str, citations: Sequence[Citation], checker: SupportChecker) -> bool:
+def supporting_citations(text: str, citations: Sequence[Citation], checker: SupportChecker) -> list[Citation]:
+    """The citations that back the text, or none if they don't. Models often name neighbouring lines too."""
     if not citations or not text.strip():
-        return False
-    evidence = {value for c in citations for value in _cited_values(c)}
-    if not numbers_in(text) <= evidence:
-        return False
-    prose = [c.quote for c in citations if not c.passage.is_table]
+        return []
+    numbers = numbers_in(text)
+    if not numbers <= _all_cited_values(citations):
+        return []
+    prose = [c for c in citations if not c.passage.is_table]
     if not prose:
-        return bool(_NUMBER.search(text))
-    candidates = [*prose, " ".join(prose)] if len(prose) > 1 else prose
-    return bool(checker.entailment([(quote, text) for quote in candidates]).max() >= SUPPORT_THRESHOLD)
+        return list(citations) if numbers else []
+    quotes = [c.quote for c in prose]
+    scores = checker.entailment([(quote, text) for quote in [*quotes, " ".join(quotes)]])
+    strong = [c for c, score in zip(prose, scores[:-1], strict=True) if score >= SUPPORT_THRESHOLD]
+    if strong and numbers <= _all_cited_values(strong):
+        return strong
+    return list(citations) if strong or scores[-1] >= SUPPORT_THRESHOLD else []
 
 
 def numbers_in(text: str) -> set[float]:
@@ -163,6 +174,10 @@ def numbers_in(text: str) -> set[float]:
         round(float(number.replace(",", "")) * _SCALE.get(scale.lower(), 1), 4)
         for number, scale in _NUMBER.findall(text)
     }
+
+
+def _all_cited_values(citations: Sequence[Citation]) -> set[float]:
+    return {value for citation in citations for value in _cited_values(citation)}
 
 
 def _cited_values(citation: Citation) -> set[float]:

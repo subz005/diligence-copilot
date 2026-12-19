@@ -82,6 +82,16 @@ def test_first_mentions_are_names_the_old_report_never_used() -> None:
     assert change.first_mentions == ["Vietnam"]
 
 
+def test_months_are_not_names() -> None:
+    old = blocks("Our systems may be attacked, and an attack could harm our business and our customers.")
+    new = blocks(
+        "Our systems may be attacked, and an attack could harm our business and our customers. "
+        "An attack in March reached our office in Rotterdam."
+    )
+    (change,) = run(old, new)
+    assert change.first_mentions == ["Rotterdam"]
+
+
 def test_the_redline_rebuilds_both_versions() -> None:
     old, new = "the quick brown fox jumps over a lazy dog today", "a quick red fox leaps over the lazy dog"
     pieces = diff_words(old, new)

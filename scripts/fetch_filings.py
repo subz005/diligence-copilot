@@ -39,6 +39,7 @@ def main() -> None:
     missing = {target: url for target, url in wanted.items() if not target.exists()}
     print(f"{len(wanted) - len(missing)} of {len(wanted)} filings are already here")
     if folder:
+        folder = folder.expanduser()  # Windows shells pass "~" through unchanged
         collect(missing, folder)
     elif missing:
         download(missing)

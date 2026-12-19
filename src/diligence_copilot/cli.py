@@ -32,6 +32,7 @@ def main() -> None:
 
     args = parser.parse_args()
     load_dotenv(args.data.resolve().parent / ".env")
+    print("Loading the search and checking models...", flush=True)
     models = Models()
 
     if args.command == "build":

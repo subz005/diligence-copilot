@@ -264,7 +264,7 @@ def _first_mentions(text: str, changed: str, other_words: set[str]) -> list[str]
     for sentence in split_sentences(text):
         for word in _WORD.findall(sentence)[1:]:  # the first word is capitalised anyway
             bare = re.sub(r"[’']s$", "", word.rstrip(".,"))
-            if word in changed_words and bare[:1].isupper() and len(bare) > 2:
+            if word in changed_words and bare[:1].isupper() and len(bare) > 2 and not _ROUTINE.match(bare):
                 known = {bare.lower(), bare.lower() + "s", bare.lower().rstrip("s"), bare.lower() + "'s"}
                 if not known & other_words:
                     names[bare] = None
