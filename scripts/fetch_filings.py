@@ -4,8 +4,8 @@ SEC asks automated tools to say who they are, so set a contact address first:
 
     SEC_CONTACT=you@example.com python scripts/fetch_filings.py
 
-SEC sometimes refuses scripts altogether. Then open the addresses in a browser, save each page under the
-name the browser suggests, and collect them from the folder you saved to:
+SEC sometimes refuses scripts altogether. Then open the addresses in a browser, save each page under any
+name, and collect them from the folder you saved to:
 
     python scripts/fetch_filings.py --from ~/Downloads
 """
@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import shutil
 import sys
 import time
@@ -46,12 +47,17 @@ def main() -> None:
 
 
 def collect(missing: dict[Path, str], folder: Path) -> None:
+    """Browsers may name a page after its title, so a filing is recognised by the schema it refers to."""
+    saved: dict[str, Path] = {}
+    for path in [*folder.glob("*.htm"), *folder.glob("*.html")]:
+        schema = re.search(rb"[a-z]+-\d{8}(?=\.xsd)", path.read_bytes())
+        if schema:
+            saved[schema.group().decode()] = path
     for target, url in missing.items():
-        stem = Path(url).stem
-        saved = [p for p in (folder / f"{stem}.htm", folder / f"{stem}.html") if p.exists()]
-        if saved:
-            shutil.copyfile(saved[0], target)
-            print(f"{target.name}: copied from {saved[0].name}")
+        source = saved.get(Path(url).stem)
+        if source:
+            shutil.copyfile(source, target)
+            print(f"{target.name}: copied from {source.name}")
         else:
             print(f"{target.name}: still missing, save it from {url}")
 

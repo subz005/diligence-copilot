@@ -31,7 +31,8 @@ SECTIONS = {
 _BLOCK_TAGS = {"div", "p", "table", "ul", "ol", "li", "h1", "h2", "h3", "h4", "h5", "h6", "section", "body"}
 _ITEM = re.compile(r"^\s*(?:part\s+[iv]+[\s,.\-–—]*)?item\s*(\d{1,2}\s*[abc]?)\b[\s.:\-–—]*(.*)$", re.I)
 _BULLET = re.compile(r"^[•●▪■◦·\-–—*]$")
-_FURNITURE = re.compile(r"^(\d{1,3}|table of contents|part [iv]+(,? item .*)?|index)$", re.I)
+_FURNITURE = re.compile(r"^(\d{1,3}|table of contents|part [iv]+(, [iv]+)*(,? item .*)?|index)$", re.I)
+_BARE_ITEM = re.compile(r"^item \d{1,2}[abc]?(, \d{1,2}[abc]?)*$", re.I)
 _ENDS_SENTENCE = re.compile(r"[.!?:;][\"”’')\]]*$")
 _HIDDEN = re.compile(r"display\s*:\s*none", re.I)
 _BOLD = re.compile(r"font-weight\s*:\s*(bold|[6-9]00)", re.I)
@@ -163,7 +164,15 @@ def _drop_furniture(raw: list[_Raw]) -> list[_Raw]:
         return re.sub(r"\d+", "#", item.text.lower())
 
     shapes = Counter(shape(r) for r in raw)
-    return [r for r in raw if not _FURNITURE.match(r.text) and (shape(r) is None or shapes[shape(r)] < 20)]
+    # Some filings print "Item 1A" on top of every page of that section.
+    labels = Counter(r.text.lower() for r in raw if _BARE_ITEM.match(r.text))
+    return [
+        r
+        for r in raw
+        if not _FURNITURE.match(r.text)
+        and (shape(r) is None or shapes[shape(r)] < 20)
+        and labels[r.text.lower()] < 3
+    ]
 
 
 def _join_split_paragraphs(raw: list[_Raw]) -> list[_Raw]:
@@ -177,7 +186,7 @@ def _join_split_paragraphs(raw: list[_Raw]) -> list[_Raw]:
             and previous.emphasised == item.emphasised
             and len(previous.text) > 60
             and not _ENDS_SENTENCE.search(previous.text)
-            and item.text[0].islower()
+            and (item.text[0].islower() or (len(previous.text) > 200 and item.text[0].isalnum()))
         ):
             previous.text += " " + item.text
         else:
@@ -189,8 +198,9 @@ def _label(raw: list[_Raw]) -> list[Block]:
     starts: list[tuple[int, str]] = []
     for position, item in enumerate(raw):
         match = _ITEM.match(item.text) if item.kind == "text" and len(item.text) < 200 else None
-        if match:
-            starts.append((position, re.sub(r"\s", "", match.group(1)).upper()))
+        section = re.sub(r"\s", "", match.group(1)).upper() if match else ""
+        if section and not (starts and starts[-1][1] == section):  # a repeated label is not a new section
+            starts.append((position, section))
 
     # The table of contents lists every item too, so keep the longest stretch for each one.
     best: dict[str, tuple[int, int, int]] = {}
@@ -204,6 +214,9 @@ def _label(raw: list[_Raw]) -> list[Block]:
     for item_number, (_, start, end) in sorted(best.items(), key=lambda entry: entry[1][1]):
         heading = ""
         for item in raw[start + 1 : end]:
+            label = _ITEM.match(item.text) if item.kind == "text" and len(item.text) < 200 else None
+            if label:
+                continue
             if item.emphasised and len(item.text) < 600:
                 heading = item.text
             blocks.append(Block(len(blocks), item_number, heading, item.kind, item.text))

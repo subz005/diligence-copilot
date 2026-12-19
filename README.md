@@ -19,8 +19,8 @@ You need Python 3.12 or newer.
 pip install -e .
 ```
 
-Save the annual reports listed in [`data/companies.yaml`](data/companies.yaml) from your browser, keeping
-the suggested file names, then collect them:
+Save the annual reports listed in [`data/companies.yaml`](data/companies.yaml) from your browser,
+then collect them:
 
 ```
 python scripts/fetch_filings.py --from ~/Downloads

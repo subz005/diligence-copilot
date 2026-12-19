@@ -61,12 +61,38 @@ def test_a_page_break_inside_a_paragraph_is_repaired() -> None:
     assert [b.text for b in blocks] == [f"{first} hurt our sales."]
 
 
+def test_section_names_printed_on_every_page_do_not_split_the_section() -> None:
+    first = "Our business depends on suppliers in several countries, and a shortage of parts could"
+    header = "<div>21</div><p>PART I</p><p>Item 1A</p>"
+    blocks = parse_filing(
+        page(
+            f"<p>Item 1A</p><p>ITEM 1A. RISK FACTORS</p><p>We may lose customers.</p>{header}<p>{first}</p>"
+            f"{header}<p>hurt our sales.</p>{header}<p>We may be sued.</p>"
+            "<p>PART I, II</p><p>Item 1B, 1C</p><p>ITEM 1B. UNRESOLVED STAFF COMMENTS</p><p>None.</p>"
+        )
+    )
+    assert [(b.section, b.text) for b in blocks] == [
+        ("1A", "We may lose customers."),
+        ("1A", f"{first} hurt our sales."),
+        ("1A", "We may be sued."),
+        ("1B", "None."),
+    ]
+
+
 def test_a_page_break_inside_a_bold_paragraph_is_repaired() -> None:
     first = "These risks could harm our business, results and reputation, which could cause our stock"
     blocks = parse_filing(
         page(f"<p>Item 1A. Risk Factors</p><p><b>{first}</b></p><div>17</div><p><b>price to decline.</b></p>")
     )
     assert [b.text for b in blocks] == [f"{first} price to decline."]
+
+
+def test_a_page_break_before_a_capital_letter_is_repaired() -> None:
+    first = (
+        "We described the attack on our email systems, " * 5 + "in a report to the Securities and Exchange"
+    )
+    blocks = parse_filing(page(f"<p>Item 1A. Risk Factors</p><p>{first}</p><p>Commission in January.</p>"))
+    assert [b.text for b in blocks] == [f"{first} Commission in January."]
 
 
 def test_repeated_page_footers_are_dropped() -> None:
