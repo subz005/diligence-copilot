@@ -1,21 +1,25 @@
 {
   "companies": [
-    "NVDA"
+    "NVDA",
+    "MSFT",
+    "TSLA",
+    "META",
+    "AMZN"
   ],
   "rounds": 2,
   "added": {
-    "planted": 20,
+    "planted": 100,
     "precision": 1.0,
-    "recall": 1.0
+    "recall": 0.96
   },
   "dropped": {
-    "planted": 20,
+    "planted": 100,
     "precision": 1.0,
-    "recall": 1.0
+    "recall": 0.97
   },
   "reworded": {
-    "planted": 20,
-    "precision": 1.0,
+    "planted": 100,
+    "precision": 0.99,
     "recall": 1.0
   }
 }

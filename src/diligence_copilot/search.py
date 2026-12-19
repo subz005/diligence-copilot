@@ -26,6 +26,24 @@ TABLE_ROWS = 14
 CANDIDATES = 30
 _RRF_K = 60  # the value from the original paper (Cormack et al., 2009)
 _TOKEN = re.compile(r"[a-z0-9]+(?:[.,][0-9]+)*")
+_ENDINGS = (
+    ("ments", ""),
+    ("ment", ""),
+    ("ees", ""),
+    ("ee", ""),
+    ("ies", "y"),
+    ("ied", "y"),
+    ("ing", ""),
+    ("ed", ""),
+    ("es", ""),
+    ("ss", "ss"),
+    ("s", ""),
+    ("e", ""),
+)
+_YEAR_PHRASE = re.compile(
+    r"\b(?:(?:at|by|in|during|for|of|as of)\s+)?(?:the\s+end\s+of\s+)?(?:fiscal\s+)?(?:year\s+)?(20\d\d)\b",
+    re.I,
+)
 _STOP = frozenset(
     {
         *("a", "an", "and", "any", "are", "as", "at", "be", "by", "did", "do", "does", "for", "from"),
@@ -104,9 +122,16 @@ def make_passages(blocks: Sequence[Block], year: int, first_id: int = 0) -> list
 
 
 def tokens(text: str) -> list[str]:
-    """Lower-case words without stop words, and with plurals folded together."""
-    words = (w for w in _TOKEN.findall(text.lower()) if w not in _STOP)
-    return [w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w for w in words]
+    """Lower-case words without stop words, with common endings removed."""
+    return [_stem(word) for word in _TOKEN.findall(text.lower()) if word not in _STOP]
+
+
+def _stem(word: str) -> str:
+    """Folds "employees", "employed" and "employ" together. Rough, but the same for questions and text."""
+    for ending, replacement in _ENDINGS:
+        if word.endswith(ending) and len(word) - len(ending) >= 4:
+            return word[: -len(ending)] + replacement
+    return word
 
 
 class Bm25:
@@ -146,6 +171,11 @@ class SearchIndex:
     def search(
         self, query: str, limit: int = 5, year: int | None = None, mode: Mode = "reranked"
     ) -> list[Passage]:
+        # A date in the question would pull in every passage that mentions dates. Use it to pick the report.
+        named = {int(y) for y in _YEAR_PHRASE.findall(query)} & {int(y) for y in self._years}
+        if year is None and len(named) == 1:
+            (year,) = named
+            query = _YEAR_PHRASE.sub("", query)
         allowed = np.ones(len(self.passages), bool) if year is None else self._years == year
         rankings = []
         if mode != "meaning":

@@ -17,7 +17,7 @@ from diligence_copilot.answer import (
 )
 from diligence_copilot.compare import compare
 from diligence_copilot.filing import Block
-from diligence_copilot.search import PASSAGE_WORDS, Bm25, Mode, Passage, SearchIndex, make_passages
+from diligence_copilot.search import PASSAGE_WORDS, Bm25, Mode, Passage, SearchIndex, make_passages, tokens
 
 # Passages
 
@@ -74,6 +74,26 @@ def test_every_mode_finds_the_obvious_passage(mode: Mode) -> None:
 def test_search_can_be_limited_to_one_year() -> None:
     found = index("Tariffs old.", "Tariffs new.", years=(2024, 2025)).search("tariffs", 5, year=2025)
     assert [p.year for p in found] == [2025]
+
+
+def test_word_endings_do_not_matter() -> None:
+    assert tokens("employ") == tokens("employed") == tokens("employee") == tokens("employees")
+    assert tokens("delivery") == tokens("deliveries")
+    assert tokens("increase") == tokens("increased") == tokens("increases") == tokens("increasing")
+    assert tokens("need") != tokens("new")
+
+
+def test_a_year_in_the_question_picks_the_report() -> None:
+    texts = ["We employed 100 people.", "We employed 90 people.", "Results for 2025 and 2024 are below."]
+    found = index(*texts, years=(2025, 2024, 2025)).search("How many did it employ at the end of 2024?")
+    assert [p.year for p in found] == [2024]
+
+
+def test_a_year_neither_report_covers_is_kept_as_a_search_word() -> None:
+    found = index("Founded in 1993.", "We may lose customers.").search(
+        "What happened in 1993?", mode="keyword"
+    )
+    assert found[0].text == "Founded in 1993."
 
 
 def test_question_with_no_matching_words_does_not_crash() -> None:
