@@ -14,10 +14,10 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: pyproject.toml
+          cache-dependency-path: constraints.txt
       - name: Install PyTorch without the large GPU files
-        run: pip install torch --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install -e ".[dev]"
+        run: pip install -c constraints.txt torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -c constraints.txt -e ".[dev]"
       - run: ruff check . && ruff format --check .
       - run: mypy
       - run: pytest

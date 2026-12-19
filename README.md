@@ -25,7 +25,7 @@ It runs on a laptop without a graphics card, uses only free models, and needs no
 You need Python 3.12 or newer.
 
 ```
-pip install -e .
+pip install -c constraints.txt -e .
 ```
 
 Save the annual reports listed in [`data/companies.yaml`](data/companies.yaml) from your browser,
@@ -125,7 +125,7 @@ also used while fixing problems, so expect somewhat lower scores on new companie
 ## Tests
 
 ```
-pip install -e ".[dev]"
+pip install -c constraints.txt -e ".[dev]"
 pytest
 ```
 
