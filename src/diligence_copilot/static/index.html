@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What did they change?</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <p id="site-name">What did they change?</p>
+    <nav id="companies" aria-label="Companies"></nav>
+  </header>
+
+  <main hidden>
+    <h1 id="headline"></h1>
+    <p id="reports"></p>
+
+    <form id="ask" autocomplete="off">
+      <label for="question">Ask about these two reports</label>
+      <div class="field">
+        <input id="question" minlength="3" maxlength="400" required>
+        <button>Ask</button>
+      </div>
+      <div id="answer" aria-live="polite"></div>
+    </form>
+
+    <div id="filters" role="group" aria-label="Show changes"></div>
+    <ol id="changes"></ol>
+    <button id="more" class="quiet" hidden>Show more</button>
+  </main>
+  <p id="problem" role="alert" hidden></p>
+
+  <footer>
+    <p>Compares the risk factors section of each company's two latest annual reports, taken from sec.gov. This is a reading aid, not investment advice. The reports themselves are the only authority.</p>
+  </footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>

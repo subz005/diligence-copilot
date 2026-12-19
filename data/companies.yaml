@@ -1,0 +1,56 @@
+# The annual reports the copilot compares, newest first. To add a company, copy its two latest 10-K
+# addresses from sec.gov/edgar and run scripts/fetch_filings.py again.
+- ticker: NVDA
+  name: NVIDIA
+  filings:
+    - year: 2026
+      period_end: 2026-01-25
+      url: https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm
+    - year: 2025
+      period_end: 2025-01-26
+      url: https://www.sec.gov/Archives/edgar/data/1045810/000104581025000023/nvda-20250126.htm
+- ticker: AAPL
+  name: Apple
+  filings:
+    - year: 2026
+      period_end: 2026-09-26
+      url: https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm
+    - year: 2025
+      period_end: 2025-09-27
+      url: https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm
+- ticker: MSFT
+  name: Microsoft
+  filings:
+    - year: 2026
+      period_end: 2026-06-30
+      url: https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm
+    - year: 2025
+      period_end: 2025-06-30
+      url: https://www.sec.gov/Archives/edgar/data/789019/000095017025100235/msft-20250630.htm
+- ticker: TSLA
+  name: Tesla
+  filings:
+    - year: 2025
+      period_end: 2025-12-31
+      url: https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm
+    - year: 2024
+      period_end: 2024-12-31
+      url: https://www.sec.gov/Archives/edgar/data/1318605/000162828025003063/tsla-20241231.htm
+- ticker: META
+  name: Meta
+  filings:
+    - year: 2025
+      period_end: 2025-12-31
+      url: https://www.sec.gov/Archives/edgar/data/1326801/000162828026003942/meta-20251231.htm
+    - year: 2024
+      period_end: 2024-12-31
+      url: https://www.sec.gov/Archives/edgar/data/1326801/000132680125000017/meta-20241231.htm
+- ticker: AMZN
+  name: Amazon
+  filings:
+    - year: 2025
+      period_end: 2025-12-31
+      url: https://www.sec.gov/Archives/edgar/data/1018724/000101872426000004/amzn-20251231.htm
+    - year: 2024
+      period_end: 2024-12-31
+      url: https://www.sec.gov/Archives/edgar/data/1018724/000101872425000004/amzn-20241231.htm

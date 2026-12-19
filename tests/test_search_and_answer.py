@@ -1,0 +1,150 @@
+from __future__ import annotations
+
+import json
+from typing import Any
+
+import pytest
+
+from conftest import FakeLanguageModel, FakeModels
+from diligence_copilot.answer import (
+    Citation,
+    LanguageModelError,
+    answer_question,
+    explain_change,
+    is_supported,
+)
+from diligence_copilot.compare import compare
+from diligence_copilot.filing import Block
+from diligence_copilot.search import PASSAGE_WORDS, Bm25, Mode, Passage, SearchIndex, make_passages
+
+# Passages
+
+
+def test_passages_stay_short_and_lose_nothing() -> None:
+    sentences = [f"Sentence number {n} has a few words in it." for n in range(100)]
+    passages = make_passages([Block(0, "1A", "H", "text", " ".join(sentences))], 2025)
+    assert [line for p in passages for line in p.lines] == sentences
+    assert all(len(p.text.split()) <= PASSAGE_WORDS for p in passages)
+
+
+def test_passages_do_not_cross_headings() -> None:
+    blocks = [Block(0, "1A", "One", "text", "First."), Block(1, "1A", "Two", "text", "Second.")]
+    assert [(p.heading, p.text) for p in make_passages(blocks, 2025)] == [
+        ("One", "First."),
+        ("Two", "Second."),
+    ]
+
+
+def test_long_tables_repeat_their_header() -> None:
+    rows = ["2025 | 2024", "(in millions)"] + [f"Row {n} | {n} | {n}" for n in range(40)]
+    blocks = [Block(0, "8", "", "text", "Sales by product:"), Block(1, "8", "", "table", "\n".join(rows))]
+    tables = [p for p in make_passages(blocks, 2025) if p.is_table]
+    assert len(tables) > 1
+    assert all(p.lines[:2] == ("2025 | 2024", "(in millions)") for p in tables)
+    assert {line for p in tables for line in p.lines} == set(rows)
+    assert "Sales by product:" in tables[0].heading
+
+
+# Search
+
+
+def index(*texts: str, years: tuple[int, ...] | None = None) -> SearchIndex:
+    models = FakeModels()
+    years = years or (2025,) * len(texts)
+    passages = [Passage(n, years[n], "1A", "", False, (text,)) for n, text in enumerate(texts)]
+    return SearchIndex(passages, models.embed(list(texts)), models)
+
+
+def test_rare_words_count_for_more() -> None:
+    scores = Bm25(["tariffs on chips", "our chips", "our products", "our chips sell"]).scores("chips tariffs")
+    assert scores.argmax() == 0
+    assert scores[2] == 0
+
+
+@pytest.mark.parametrize("mode", ["keyword", "meaning", "hybrid", "reranked"])
+def test_every_mode_finds_the_obvious_passage(mode: Mode) -> None:
+    found = index("Tariffs raise costs.", "Staff may leave.", "Courts may rule.").search(
+        "tariffs", 1, mode=mode
+    )
+    assert found[0].text == "Tariffs raise costs."
+
+
+def test_search_can_be_limited_to_one_year() -> None:
+    found = index("Tariffs old.", "Tariffs new.", years=(2024, 2025)).search("tariffs", 5, year=2025)
+    assert [p.year for p in found] == [2025]
+
+
+def test_question_with_no_matching_words_does_not_crash() -> None:
+    assert index("Tariffs raise costs.").search("zzz", mode="keyword") == []
+
+
+# Answers
+
+TEXT = Passage(0, 2025, "1A", "Trade", False, ("Tariffs cost us $5 million.", "We may raise prices."))
+TABLE = Passage(1, 2025, "8", "Sales (in millions)", True, ("2025 | 2024", "Net sales | $1,200 | $1,000"))
+
+
+def reply(answered: bool = True, **statements: list[int]) -> str:
+    items = [{"text": text, "lines": lines} for text, lines in statements.items()]
+    return json.dumps({"answered": answered, "statements": items})
+
+
+def test_answers_quote_the_lines_the_model_pointed_at(models: FakeModels) -> None:
+    model = FakeLanguageModel(reply(**{"Tariffs cost $5 million.": [1], "Sales were $1,200 million.": [4]}))
+    answer = answer_question("What happened?", [TEXT, TABLE], model, models)
+    assert [s.citations[0].quote for s in answer.statements] == [TEXT.lines[0], TABLE.lines[1]]
+    assert answer.removed == 0
+    assert "[4] Net sales" in model.prompts[0]
+
+
+@pytest.mark.parametrize(
+    ("text", "lines"),
+    [
+        ("Tariffs cost $6 million.", [1]),  # wrong figure
+        ("Tariffs cost $5 billion.", [1]),  # right digits, wrong scale
+        ("Tariffs cost $5 million.", [2]),  # figure is in another line
+        ("Tariffs cost $5 million.", [99]),  # no such line
+        ("Sales grew strongly.", [4]),  # a table row alone cannot back a claim without figures
+    ],
+)
+def test_statements_the_lines_do_not_back_are_removed(
+    models: FakeModels, text: str, lines: list[int]
+) -> None:
+    answer = answer_question("?", [TEXT, TABLE], FakeLanguageModel(reply(**{text: lines})), models)
+    assert answer.statements == []
+    assert answer.removed == 1
+
+
+def test_statements_that_fail_the_entailment_check_are_removed(models: FakeModels) -> None:
+    models.supported = False
+    assert not is_supported("Tariffs helped us.", [Citation(TEXT, 0)], models)
+
+
+def test_years_around_a_quote_may_be_mentioned(models: FakeModels) -> None:
+    assert is_supported("In 2025 tariffs cost $5 million.", [Citation(TEXT, 0)], models)
+    assert not is_supported("In 2019 tariffs cost $5 million.", [Citation(TEXT, 0)], models)
+
+
+def test_no_answer(models: FakeModels) -> None:
+    assert answer_question("?", [TEXT], FakeLanguageModel(reply(answered=False)), models).statements == []
+    assert answer_question("?", [], FakeLanguageModel("unused"), models).statements == []
+
+
+def test_a_cut_off_reply_is_an_error_not_an_answer(models: FakeModels) -> None:
+    with pytest.raises(LanguageModelError):
+        answer_question("?", [TEXT], FakeLanguageModel('{"answered": true, "stat'), models)
+
+
+@pytest.mark.parametrize(
+    ("sentence", "expected"),
+    [
+        ("Tariffs now cost 10%.", "Tariffs now cost 10%."),
+        ("Tariffs now cost 15%.", None),
+        ("This sentence was cut", None),
+    ],
+)
+def test_explanations_may_not_invent_figures(models: FakeModels, sentence: str, expected: Any) -> None:
+    old = [Block(0, "1A", "", "text", "Tariffs might add a cost of 5% to many of our products.")]
+    new = [Block(0, "1A", "", "text", "Tariffs now add a cost of 10% to many of our products.")]
+    (change,) = compare(old, new, "1A", models.embed)
+    assert explain_change(change, FakeLanguageModel(sentence)) == expected
