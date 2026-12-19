@@ -1,0 +1,21 @@
+{
+  "companies": [
+    "NVDA"
+  ],
+  "rounds": 2,
+  "added": {
+    "planted": 20,
+    "precision": 1.0,
+    "recall": 1.0
+  },
+  "dropped": {
+    "planted": 20,
+    "precision": 1.0,
+    "recall": 1.0
+  },
+  "reworded": {
+    "planted": 20,
+    "precision": 1.0,
+    "recall": 1.0
+  }
+}

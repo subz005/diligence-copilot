@@ -7,11 +7,12 @@ things assumed are that text sits in block elements and that sections start with
 from __future__ import annotations
 
 import re
+import warnings
 from collections import Counter
 from dataclasses import dataclass
 from typing import Literal
 
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
 from bs4.element import NavigableString, PageElement, Tag
 
 SECTIONS = {
@@ -56,7 +57,10 @@ class _Raw:
 
 
 def parse_filing(html: str | bytes) -> list[Block]:
-    soup = BeautifulSoup(html, "lxml")
+    with warnings.catch_warnings():
+        # Filings are XHTML, but the forgiving HTML parser also copes with the ones that are malformed.
+        warnings.simplefilter("ignore", XMLParsedAsHTMLWarning)
+        soup = BeautifulSoup(html, "lxml")
     for tag in soup.find_all(["ix:header", "script", "style", "head"]):
         tag.decompose()
     for tag in soup.find_all(style=_HIDDEN):
@@ -170,8 +174,7 @@ def _join_split_paragraphs(raw: list[_Raw]) -> list[_Raw]:
         if (
             previous is not None
             and previous.kind == item.kind == "text"
-            and not previous.emphasised
-            and not item.emphasised
+            and previous.emphasised == item.emphasised
             and len(previous.text) > 60
             and not _ENDS_SENTENCE.search(previous.text)
             and item.text[0].islower()

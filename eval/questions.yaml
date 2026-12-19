@@ -1,0 +1,60 @@
+# Questions written from the filings, in everyday words rather than the filing's own.
+# "gold" is text that a passage must contain to count as the right one. "expect" lists figures or names,
+# any of which the answer must contain. Questions under "unanswerable" have no answer in the filings.
+NVDA:
+  answerable:
+    - question: How many people work at the company in 2026?
+      gold: approximately 42,000 employees
+      expect: ["42,000"]
+    - question: What share of staff left during fiscal 2026?
+      gold: turnover rate was 3.7 percent
+      expect: ["3.7"]
+    - question: Who runs the company?
+      gold: Jen-Hsun Huang (co-founded|\| 63 \|)
+      expect: [Huang]
+    - question: How much did it spend buying back its own shares in fiscal 2026?
+      gold: repurchased 282 million shares|40\.4 billion
+      expect: ["40.4", "40,4", "282"]
+    - question: How much cash went to shareholders as dividends in fiscal 2026?
+      gold: dividends to our shareholders of \$974 million|Payments related to dividends|Dividends paid
+      expect: ["974"]
+    - question: How dependent was it on its single biggest buyer in fiscal 2026?
+      gold: one direct customer represented 22%
+      expect: ["22"]
+    - question: Why did profitability per dollar of sales fall in fiscal 2026?
+      gold: Gross margins? decreased
+      expect: [Blackwell, "71.1"]
+    - question: What did the unsold H20 chips cost the company?
+      gold: 4\.5 billion charge
+      expect: ["4.5"]
+    - question: Which companies manufacture its silicon?
+      gold: Taiwan Semiconductor Manufacturing Company
+      expect: [TSMC, Taiwan Semiconductor, Samsung]
+    - question: Is the OpenAI deal final?
+      gold: investment and partnership agreement with OpenAI
+      expect: [OpenAI]
+    - question: What did it agree with Groq?
+      gold: license (arrangement|agreement) with Groq
+      expect: [licens]
+    - question: What do Chinese competition authorities say about the Mellanox purchase?
+      gold: preliminary finding|complying with applicable U\.S\. export controls discriminates
+      expect: [Mellanox, violat, unfair, discriminat]
+    - question: How many staff are in Israel?
+      gold: approximately (6,000|4,700) employees in the region
+      expect: ["6,000", "4,700"]
+    - question: What part of sales came from abroad in fiscal 2026?
+      gold: generated 31% of our revenue
+      expect: ["31"]
+    - question: Where is the head office?
+      gold: (Headquartered|headquarters).{0,60}Santa Clara
+      expect: [Santa Clara]
+    - question: What was net income in fiscal 2026?
+      gold: Net income \| \$120,067
+      expect: ["120,067", "120.1", "120 billion"]
+  unanswerable:
+    - How many cars did the company deliver?
+    - What is the share price target for next year?
+    - Which hospitals does the company own?
+    - How much did it pay to acquire Netflix?
+    - What is the chief executive's home address?
+    - How many stores does it have in Canada?

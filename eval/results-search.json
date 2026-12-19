@@ -1,0 +1,19 @@
+{
+  "questions": 16,
+  "keyword": {
+    "top 5": 0.562,
+    "mean rank score": 0.507
+  },
+  "meaning": {
+    "top 5": 0.688,
+    "mean rank score": 0.543
+  },
+  "hybrid": {
+    "top 5": 0.75,
+    "mean rank score": 0.545
+  },
+  "reranked": {
+    "top 5": 0.812,
+    "mean rank score": 0.78
+  }
+}

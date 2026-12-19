@@ -40,6 +40,9 @@ _ROUTINE = re.compile(
     re.I,
 )
 _HEDGE = re.compile(r"\b(could|may|might|would|if)\b", re.I)
+_HAPPENS = re.compile(r"\b(has|have|had|was|were|is|are)\b", re.I)
+_DENIED = re.compile(r"\b(not|no|never)\b", re.I)
+_PERCENT = re.compile(r"\d[\d.,]*%")
 _HAPPENED = re.compile(
     r"\b(?:has|have|had|was|were)\s+(?:\w+ly\s+)?(?:been\s+)?(?:adversely\s+|negatively\s+)?"
     r"(?:experienced|been|incurred|received|imposed|announced|resulted|affected|impacted|reduced|"
@@ -69,9 +72,18 @@ class Change:
 
     @property
     def weight(self) -> float:
-        """How far up the list the change goes. New names and realised risks count for most."""
+        """How far up the list the change goes. Realised risks and new names count most."""
         size = min(self.words_changed, 150) / 150
-        return size + 0.5 * min(len(self.first_mentions), 3) + (1.0 if self.became_real else 0.0)
+        share = 0.5 if self._percentage_changed else 0.0
+        return size + share + 0.5 * min(len(self.first_mentions), 3) + (1.0 if self.became_real else 0.0)
+
+    @property
+    def _percentage_changed(self) -> bool:
+        before, after = (
+            {x for p in self.pieces if p.op == op for x in _PERCENT.findall(p.text)}
+            for op in ("dropped", "added")
+        )
+        return bool(before and after and before != after)
 
 
 def compare(old: Sequence[Block], new: Sequence[Block], section: str, embed: Embed) -> list[Change]:
@@ -82,7 +94,13 @@ def compare(old: Sequence[Block], new: Sequence[Block], section: str, embed: Emb
 
     changes: list[Change] = []
     old_words, new_words = _vocabulary(old), _vocabulary(new)
+    seen: set[tuple[str, str]] = set()
     for i, j in pairs:
+        # The summary at the top repeats the headings below, so the same edit can appear twice.
+        edit = (_normal(before[i].text), _normal(after[j].text))
+        if edit in seen:
+            continue
+        seen.add(edit)
         pieces = diff_words(before[i].text, after[j].text)
         changed = [w for p in pieces if p.op != "same" for w in _WORD.findall(p.text)]
         if all(_ROUTINE.match(word.strip(".,")) for word in changed):
@@ -96,7 +114,7 @@ def compare(old: Sequence[Block], new: Sequence[Block], section: str, embed: Emb
                 pieces,
                 len(changed),
                 _first_mentions(after[j].text, inserted, old_words),
-                _became_real(before[i].text, after[j].text),
+                _became_real(before[i].text, after[j].text) or _hedge_replaced(pieces),
             )
         )
 
@@ -264,6 +282,8 @@ def _first_mentions(text: str, changed: str, other_words: set[str]) -> list[str]
     for sentence in split_sentences(text):
         for word in _WORD.findall(sentence)[1:]:  # the first word is capitalised anyway
             bare = re.sub(r"[’']s$", "", word.rstrip(".,"))
+            if re.search(r"-[a-z]", bare):
+                continue  # "China-specific" is a description, not a name
             if word in changed_words and bare[:1].isupper() and len(bare) > 2 and not _ROUTINE.match(bare):
                 known = {bare.lower(), bare.lower() + "s", bare.lower().rstrip("s"), bare.lower() + "'s"}
                 if not known & other_words:
@@ -288,3 +308,21 @@ def _became_real(old: str, new: str) -> bool:
             if overlap >= 0.6 and _HEDGE.search(earlier) and not _HAPPENED.search(earlier):
                 return True
     return False
+
+
+def _hedge_replaced(pieces: Sequence[Piece]) -> bool:
+    """True when an edit swaps "may" or "could" for words that say it happens, as in "has" or "is".
+
+    Only short edits count: in a rewritten passage the two words need not be about the same thing.
+    """
+    return any(
+        before.op == "dropped"
+        and after.op == "added"
+        and len(before.text.split()) <= 12
+        and len(after.text.split()) <= 30
+        and _HEDGE.search(before.text) is not None
+        and _HAPPENS.search(after.text) is not None
+        and not _HAPPENS.search(before.text)
+        and not _DENIED.search(after.text)
+        for before, after in pairwise(pieces)
+    )

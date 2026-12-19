@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import pytest
+
 from conftest import FakeModels
 from diligence_copilot.compare import Change, compare, diff_words
 from diligence_copilot.filing import Block
@@ -90,6 +92,53 @@ def test_months_are_not_names() -> None:
     )
     (change,) = run(old, new)
     assert change.first_mentions == ["Rotterdam"]
+
+
+@pytest.mark.parametrize(
+    ("before", "after", "expected"),
+    [
+        ("may also encourage", "has encouraged", True),
+        ("could also", "has and could in the future", True),
+        ("may also be", "is", True),
+        ("may", "will", False),
+        ("may", "could", False),
+        ("may", "has not and may not", False),
+        ("has had to and could", "has had to and may", False),
+    ],
+)
+def test_wording_that_says_a_risk_is_now_happening(before: str, after: str, expected: bool) -> None:
+    text = (
+        "The government of a large market {} customers there to buy from our local competitors instead of us."
+    )
+    (change,) = run(blocks(text.format(before)), blocks(text.format(after)))
+    assert change.became_real is expected
+
+
+def test_changed_percentages_rank_above_small_edits() -> None:
+    old = blocks(
+        "We sell our products in many countries and earned 53% of our revenue outside the United States.",
+        "We depend on skilled people and it is hard to attract and keep them in a very competitive market.",
+    )
+    new = blocks(
+        "We depend on talented people and it is difficult to attract or keep them in a very busy market.",
+        "We sell our products in many countries and earned 31% of our revenue outside the United States.",
+    )
+    assert "31%" in run(old, new)[0].pieces[2].text
+
+
+def test_compounds_are_not_names() -> None:
+    old = blocks("We sell our products in China and in many other countries around the whole world.")
+    new = blocks(
+        "We sell our products, including China-specific ones from Acme, in many countries around the world."
+    )
+    (change,) = run([*old, *blocks("China is large.", section="1")], new)
+    assert change.first_mentions == ["Acme"]
+
+
+def test_an_edit_repeated_in_the_summary_is_listed_once() -> None:
+    text = "Long manufacturing lead times and uncertain supply and {} availability could harm our results."
+    old, new = text.format("component"), text.format("capacity")
+    assert len(run(blocks("• " + old, old), blocks("• " + new, new))) == 1
 
 
 def test_the_redline_rebuilds_both_versions() -> None:

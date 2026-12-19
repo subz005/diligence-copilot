@@ -3,7 +3,7 @@
     python eval/changes.py
 
 For each company, the latest risk factors section is copied and edited at random: paragraphs are
-dropped, paragraphs from another company are inserted, some are reworded, and some only move. Every
+dropped, paragraphs from its Business section are inserted, some are reworded, and some only move. Every
 edit is known, so precision and recall can be counted. Planted edits are tidier than what a company's
 lawyers do, so read the scores as an upper bound.
 """
@@ -40,11 +40,10 @@ SYNONYMS = {
 
 
 def reword(text: str, chance: random.Random) -> str:
-    """Drop one sentence if there are several, and swap common words for others."""
+    """Delete about a third of the sentences, shuffle the rest, and swap common words for others."""
     sentences = split_sentences(text)
-    if len(sentences) > 3:
-        sentences.pop(chance.randrange(len(sentences)))
-    return re.sub(r"\w+", lambda m: SYNONYMS.get(m.group(), m.group()), " ".join(sentences))
+    kept = chance.sample(sentences, max(1, round(len(sentences) * 2 / 3)))
+    return re.sub(r"\w+", lambda m: SYNONYMS.get(m.group(), m.group()), " ".join(kept))
 
 
 def plant(
@@ -68,18 +67,19 @@ def plant(
 def main() -> None:
     models = Models()
     companies = read_companies(ROOT / "data" / "companies.yaml")
-    sections = {}
+    sections, donors = {}, {}
     for company in companies:
-        html = (ROOT / "data" / "filings" / f"{company.ticker}-{company.filings[0].year}.htm").read_bytes()
-        sections[company.ticker] = [b for b in parse_filing(html) if b.section == "1A" and b.kind == "text"]
+        path = ROOT / "data" / "filings" / f"{company.ticker}-{company.filings[0].year}.htm"
+        if path.exists():
+            prose = [b for b in parse_filing(path.read_bytes()) if b.kind == "text"]
+            sections[company.ticker] = [b for b in prose if b.section == "1A"]
+            donors[company.ticker] = [b for b in prose if b.section == "1"]
 
     counts: Counter[str] = Counter()
-    tickers = list(sections)
-    for position, ticker in enumerate(tickers):
+    for ticker in sections:
         for round_number in range(ROUNDS):
             chance = random.Random(f"{ticker}-{round_number}")
-            donor = sections[tickers[(position + 1 + round_number) % len(tickers)]]
-            edited, truth = plant(sections[ticker], donor, chance)
+            edited, truth = plant(sections[ticker], donors[ticker], chance)
             found: dict[str, set[str]] = {"dropped": set(), "added": set(), "reworded": set()}
             for change in compare(sections[ticker], edited, "1A", models.embed):
                 block = change.new if change.kind == "added" else change.old
@@ -90,7 +90,7 @@ def main() -> None:
                 counts[f"{kind} missed"] += len(truth[kind] - found[kind])
                 counts[f"{kind} wrong"] += len(found[kind] - truth[kind])
 
-    results = {}
+    results: dict[str, object] = {"companies": list(sections), "rounds": ROUNDS}
     for kind in ("added", "dropped", "reworded"):
         correct, missed, wrong = (counts[f"{kind} {word}"] for word in ("correct", "missed", "wrong"))
         results[kind] = {

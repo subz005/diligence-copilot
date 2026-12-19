@@ -61,6 +61,14 @@ def test_a_page_break_inside_a_paragraph_is_repaired() -> None:
     assert [b.text for b in blocks] == [f"{first} hurt our sales."]
 
 
+def test_a_page_break_inside_a_bold_paragraph_is_repaired() -> None:
+    first = "These risks could harm our business, results and reputation, which could cause our stock"
+    blocks = parse_filing(
+        page(f"<p>Item 1A. Risk Factors</p><p><b>{first}</b></p><div>17</div><p><b>price to decline.</b></p>")
+    )
+    assert [b.text for b in blocks] == [f"{first} price to decline."]
+
+
 def test_repeated_page_footers_are_dropped() -> None:
     pages = "".join(
         f"<p>Risk number {n} is described here.</p><p>Acme Inc. | Form 10-K | {n}</p>" for n in range(25)
