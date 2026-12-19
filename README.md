@@ -118,7 +118,8 @@ also used while fixing problems, so expect somewhat lower scores on new companie
 - Search struggles when your words differ from the report's, such as "workers" for "employees".
 - The entailment check is itself a model and can be wrong. That is why the quoted lines are always shown.
 - It is made for your own computer. There are no accounts, so anyone who can open the site can use your language
-  model. It answers four questions at a time and turns further ones away.
+  model. Each visitor can ask one question at a time and 20 in ten minutes, and the site answers four at once.
+  Visitors are told apart by address. Behind a proxy on another machine, set `FORWARDED_ALLOW_IPS` to its address.
 - It is a reading aid, not investment advice. The filings are the only authority.
 
 ## Tests

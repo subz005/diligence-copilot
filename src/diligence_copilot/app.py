@@ -24,6 +24,7 @@ from .answer import (
 from .compare import Change
 from .library import Company
 from .search import SearchModels
+from .visitors import TooManyQuestions, Visitors
 
 PASSAGES_PER_QUESTION = 5
 QUESTIONS_AT_ONCE = 4  # each holds a server thread for many seconds, and the pages need threads too
@@ -106,6 +107,7 @@ def create_app(companies: dict[str, Company], models: LocalModels, language_mode
     app.state.companies = companies
     app.add_middleware(GZipMiddleware)
     slots = threading.BoundedSemaphore(QUESTIONS_AT_ONCE)
+    visitors = Visitors()
 
     @app.middleware("http")
     async def security_headers(request: Request, call_next: Any) -> Response:
@@ -117,6 +119,11 @@ def create_app(companies: dict[str, Company], models: LocalModels, language_mode
     @app.exception_handler(RequestValidationError)
     async def bad_question(_: Request, __: RequestValidationError) -> JSONResponse:
         return JSONResponse({"detail": _BAD_QUESTION}, status_code=422)
+
+    @app.exception_handler(TooManyQuestions)
+    async def too_many_questions(_: Request, error: TooManyQuestions) -> JSONResponse:
+        headers = {"retry-after": str(error.retry_after)}
+        return JSONResponse({"detail": str(error)}, status_code=429, headers=headers)
 
     @app.get("/healthz")
     def healthz() -> dict[str, str]:
@@ -135,12 +142,13 @@ def create_app(companies: dict[str, Company], models: LocalModels, language_mode
 
     # A plain function on purpose: it takes seconds, and FastAPI runs it in a thread.
     @app.post("/api/companies/{ticker}/ask")
-    def ask(company: CompanyDep, body: Question) -> dict[str, Any]:
+    def ask(company: CompanyDep, body: Question, request: Request) -> dict[str, Any]:
         if not slots.acquire(blocking=False):
             raise HTTPException(503, _BUSY)
         try:
-            passages = company.index.search(body.question, limit=PASSAGES_PER_QUESTION)
-            answer = answer_question(body.question, passages, language_model, models)
+            with visitors.asking(request.client.host if request.client else ""):
+                passages = company.index.search(body.question, limit=PASSAGES_PER_QUESTION)
+                answer = answer_question(body.question, passages, language_model, models)
         except LanguageModelError as error:
             log.warning("language model failed: %s", error)
             raise HTTPException(503, _MODEL_DOWN) from error

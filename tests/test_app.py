@@ -10,12 +10,14 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from httpx import Response
 from pydantic import ValidationError
 
 from conftest import FakeLanguageModel, FakeModels
 from diligence_copilot.answer import LanguageModelError
 from diligence_copilot.app import QUESTIONS_AT_ONCE, create_app
 from diligence_copilot.library import CompanyInfo, load_all, prepare, read_companies
+from diligence_copilot.visitors import TooManyQuestions, Visitors
 
 TOPICS = [
     *("suppliers", "customers", "lawsuits", "earthquakes", "hackers"),
@@ -34,6 +36,8 @@ INFO = CompanyInfo.model_validate(
         ],
     }
 )
+
+NO_ANSWER = '{"answered": false, "statements": []}'
 
 
 def write_filing(path: Path, paragraphs: list[str]) -> None:
@@ -102,27 +106,63 @@ def test_questions_are_checked(client: TestClient, question: str) -> None:
     assert response.json() == {"detail": "Ask a question of 3 to 400 characters."}
 
 
-def test_questions_beyond_the_limit_are_turned_away(
-    client: TestClient, language_model: FakeLanguageModel, monkeypatch: pytest.MonkeyPatch
+def ask_from(client: TestClient, address: str) -> Response:
+    visitor = TestClient(client.app, client=(address, 1))
+    return visitor.post("/api/companies/ACME/ask", json={"question": "tariffs?"})
+
+
+@pytest.mark.parametrize(
+    ("visitors", "refusal"),
+    [([str(n) for n in range(QUESTIONS_AT_ONCE + 1)], 503), (["same", "same"], 429)],
+)
+def test_questions_at_the_same_time_are_limited(
+    client: TestClient,
+    language_model: FakeLanguageModel,
+    monkeypatch: pytest.MonkeyPatch,
+    visitors: list[str],
+    refusal: int,
 ) -> None:
     release = threading.Event()
 
     def wait(*_: object, **__: object) -> str:
         release.wait(10)
-        return '{"answered": false, "statements": []}'
+        return NO_ANSWER
 
     monkeypatch.setattr(language_model, "ask", wait)
 
-    def ask(_: int) -> int:
-        status = client.post("/api/companies/ACME/ask", json={"question": "tariffs?"}).status_code
-        if status == 503:
+    def ask(address: str) -> int:
+        status = ask_from(client, address).status_code
+        if status == refusal:
             release.set()
         return status
 
-    with ThreadPoolExecutor(QUESTIONS_AT_ONCE + 1) as pool:
-        statuses = sorted(pool.map(ask, range(QUESTIONS_AT_ONCE + 1)))
-    assert statuses == [200] * QUESTIONS_AT_ONCE + [503]
-    assert ask(0) == 200
+    with ThreadPoolExecutor(len(visitors)) as pool:
+        statuses = sorted(pool.map(ask, visitors))
+    assert statuses == [200] * (len(visitors) - 1) + [refusal]
+    assert ask(visitors[0]) == 200
+
+
+def test_one_visitor_cannot_ask_without_end(client: TestClient, language_model: FakeLanguageModel) -> None:
+    language_model.reply = NO_ANSWER
+    assert {ask_from(client, "eager").status_code for _ in range(20)} == {200}
+    refused = ask_from(client, "eager")
+    assert refused.status_code == 429
+    assert refused.json()["detail"].endswith("Try again in 10 min.")
+    assert int(refused.headers["retry-after"]) <= 600
+    assert ask_from(client, "someone else").status_code == 200
+
+
+def test_the_limit_wears_off() -> None:
+    now = [0.0]
+    visitors = Visitors(limit=1, seconds=60, clock=lambda: now[0])
+    with visitors.asking("a"):
+        pass
+    now[0] = 59
+    with pytest.raises(TooManyQuestions), visitors.asking("a"):
+        pass
+    now[0] = 61
+    with visitors.asking("a"):
+        pass
 
 
 def test_pages_are_served_with_a_content_policy(client: TestClient) -> None:
