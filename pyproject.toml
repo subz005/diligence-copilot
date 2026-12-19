@@ -53,6 +53,7 @@ ignore = ["RUF001"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S"]
+"eval/*" = ["S"]
 
 [tool.mypy]
 strict = true
