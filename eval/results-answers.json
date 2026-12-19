@@ -1,0 +1,217 @@
+{
+  "model": "smart",
+  "totals": {
+    "right": 8,
+    "silent but should answer": 6,
+    "wrong or off topic": 2,
+    "rightly silent": 6
+  },
+  "answers": [
+    {
+      "company": "NVDA",
+      "question": "How many people work at the company in 2026?",
+      "outcome": "right",
+      "shown": [
+        "As of the end of fiscal year 2026, the company had approximately 42,000 employees.",
+        "In fiscal year 2026, the company employed 31,000 people in research and development positions.",
+        "In fiscal year 2026, the company employed 11,000 people in sales, marketing, operations, and administrative positions.",
+        "In fiscal year 2026, the company had a total workforce of 42,000 employees across 38 countries."
+      ],
+      "removed": 0,
+      "seconds": 75
+    },
+    {
+      "company": "NVDA",
+      "question": "What share of staff left during fiscal 2026?",
+      "outcome": "silent but should answer",
+      "shown": [],
+      "removed": 0,
+      "seconds": 39
+    },
+    {
+      "company": "NVDA",
+      "question": "Who runs the company?",
+      "outcome": "right",
+      "shown": [
+        "Jen-Hsun Huang runs the company."
+      ],
+      "removed": 0,
+      "seconds": 47
+    },
+    {
+      "company": "NVDA",
+      "question": "How much did it spend buying back its own shares in fiscal 2026?",
+      "outcome": "right",
+      "shown": [
+        "In fiscal year 2026, the company repurchased 282 million shares for $40.4 billion."
+      ],
+      "removed": 2,
+      "seconds": 65
+    },
+    {
+      "company": "NVDA",
+      "question": "How much cash went to shareholders as dividends in fiscal 2026?",
+      "outcome": "right",
+      "shown": [
+        "The company paid $974 million in cash dividends to shareholders in fiscal year 2026."
+      ],
+      "removed": 0,
+      "seconds": 42
+    },
+    {
+      "company": "NVDA",
+      "question": "How dependent was it on its single biggest buyer in fiscal 2026?",
+      "outcome": "silent but should answer",
+      "shown": [],
+      "removed": 0,
+      "seconds": 28
+    },
+    {
+      "company": "NVDA",
+      "question": "Why did profitability per dollar of sales fall in fiscal 2026?",
+      "outcome": "wrong or off topic",
+      "shown": [
+        "The net effect on gross margin was an unfavorable impact of 2.6% in fiscal year 2026."
+      ],
+      "removed": 1,
+      "seconds": 38
+    },
+    {
+      "company": "NVDA",
+      "question": "What did the unsold H20 chips cost the company?",
+      "outcome": "silent but should answer",
+      "shown": [],
+      "removed": 0,
+      "seconds": 25
+    },
+    {
+      "company": "NVDA",
+      "question": "Which companies manufacture its silicon?",
+      "outcome": "right",
+      "shown": [
+        "The company uses foundries like Taiwan Semiconductor Manufacturing Company Limited and Samsung Electronics Co., Ltd. to produce its semiconductor wafers.",
+        "The company also purchases memory from SK Hynix Inc., Micron Technology, Inc., and Samsung.",
+        "The company utilizes CoWoS technology for semiconductor packaging.",
+        "The company engages with independent subcontractors and contract manufacturers such as Hon Hai Precision Industry Co., Ltd., Wistron Corporation, and Fabrinet to perform assembly, testing and packaging of its final products."
+      ],
+      "removed": 0,
+      "seconds": 54
+    },
+    {
+      "company": "NVDA",
+      "question": "Is the OpenAI deal final?",
+      "outcome": "silent but should answer",
+      "shown": [],
+      "removed": 0,
+      "seconds": 40
+    },
+    {
+      "company": "NVDA",
+      "question": "What did it agree with Groq?",
+      "outcome": "silent but should answer",
+      "shown": [],
+      "removed": 1,
+      "seconds": 26
+    },
+    {
+      "company": "NVDA",
+      "question": "What do Chinese competition authorities say about the Mellanox purchase?",
+      "outcome": "silent but should answer",
+      "shown": [],
+      "removed": 0,
+      "seconds": 25
+    },
+    {
+      "company": "NVDA",
+      "question": "How many staff are in Israel?",
+      "outcome": "wrong or off topic",
+      "shown": [
+        "The number of staff in Israel is 840 million."
+      ],
+      "removed": 0,
+      "seconds": 30
+    },
+    {
+      "company": "NVDA",
+      "question": "What part of sales came from abroad in fiscal 2026?",
+      "outcome": "right",
+      "shown": [
+        "In fiscal year 2026, 31% of revenue came from sales outside the United States.",
+        "In fiscal year 2026, 31% of revenue came from sales to customers headquartered outside of the United States."
+      ],
+      "removed": 0,
+      "seconds": 32
+    },
+    {
+      "company": "NVDA",
+      "question": "Where is the head office?",
+      "outcome": "right",
+      "shown": [
+        "The company's headquarters is located in Santa Clara, California.",
+        "The company also leases data center space in Santa Clara, California.",
+        "The company owns and leases facilities for data centers, R&D, and sales across the U.S. and internationally.",
+        "The company believes its existing facilities are in good condition and suitable for business operations."
+      ],
+      "removed": 0,
+      "seconds": 37
+    },
+    {
+      "company": "NVDA",
+      "question": "What was net income in fiscal 2026?",
+      "outcome": "right",
+      "shown": [
+        "The net income for fiscal year 2026 was $120,067 million."
+      ],
+      "removed": 0,
+      "seconds": 29
+    },
+    {
+      "company": "NVDA",
+      "question": "How many cars did the company deliver?",
+      "outcome": "rightly silent",
+      "shown": [],
+      "removed": 0,
+      "seconds": 22
+    },
+    {
+      "company": "NVDA",
+      "question": "What is the share price target for next year?",
+      "outcome": "rightly silent",
+      "shown": [],
+      "removed": 0,
+      "seconds": 21
+    },
+    {
+      "company": "NVDA",
+      "question": "Which hospitals does the company own?",
+      "outcome": "rightly silent",
+      "shown": [],
+      "removed": 0,
+      "seconds": 28
+    },
+    {
+      "company": "NVDA",
+      "question": "How much did it pay to acquire Netflix?",
+      "outcome": "rightly silent",
+      "shown": [],
+      "removed": 0,
+      "seconds": 35
+    },
+    {
+      "company": "NVDA",
+      "question": "What is the chief executive's home address?",
+      "outcome": "rightly silent",
+      "shown": [],
+      "removed": 0,
+      "seconds": 34
+    },
+    {
+      "company": "NVDA",
+      "question": "How many stores does it have in Canada?",
+      "outcome": "rightly silent",
+      "shown": [],
+      "removed": 0,
+      "seconds": 15
+    }
+  ]
+}

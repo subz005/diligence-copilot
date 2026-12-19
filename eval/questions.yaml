@@ -58,3 +58,63 @@ NVDA:
     - How much did it pay to acquire Netflix?
     - What is the chief executive's home address?
     - How many stores does it have in Canada?
+# Written after the last change to the prompt and the checks, and never used to adjust them.
+MSFT:
+  answerable:
+    - question: How many full-time staff did it have in June 2026?
+      gold: employed approximately 223,000
+      expect: ["223,000"]
+    - question: How fast did Azure sales grow in fiscal 2026?
+      gold: Azure and other cloud services revenue (increased|grew) 41%
+      expect: ["41"]
+    - question: How big is its stake in OpenAI?
+      gold: approximate 25% interest
+      expect: ["25%", "25 percent"]
+    - question: What tax rate did it effectively pay in fiscal 2026?
+      gold: 2026 and 2025 was 19% and 18%
+      expect: ["19"]
+  unanswerable:
+    - How many tractors did it sell?
+    - Which airline does it own?
+TSLA:
+  answerable:
+    - question: How many people did it employ at the end of 2025?
+      gold: headcount worldwide was 134,785
+      expect: ["134,785"]
+    - question: When did its driverless taxi service start?
+      gold: Robotaxi service in June 2025
+      expect: [June 2025, "2025"]
+    - question: Has it sold any humanoid robots yet?
+      gold: currently are developing Bots
+      expect: [develop, Optimus, Bots, "not yet", "yet to"]
+  unanswerable:
+    - How many smartphones did it sell?
+    - Who won the football world cup?
+META:
+  answerable:
+    - question: How much will it spend on infrastructure and equipment in 2026?
+      gold: \$115 billion to \$135 billion
+      expect: ["115"]
+    - question: How many people use its apps every day?
+      gold: 3\.58 billion on average
+      expect: ["3.58"]
+    - question: What is Threads?
+      gold: Threads is an application for text-based
+      expect: [text]
+  unanswerable:
+    - How many cars does it make each year?
+    - What does it charge for hotel rooms?
+AMZN:
+  answerable:
+    - question: How many workers did it have at the end of 2025?
+      gold: employed approximately 1,576,000
+      expect: ["1,576,000", "1.576", "1.58"]
+    - question: How quickly did the cloud business grow in 2025?
+      gold: AWS sales increased 20%
+      expect: ["20%", "20 percent"]
+    - question: What did the case with the American trade regulator cost?
+      gold: \$2\.5 billion we recorded
+      expect: ["2.5"]
+  unanswerable:
+    - How many oil wells does it operate?
+    - What is the name of the founder's dog?

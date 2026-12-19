@@ -152,6 +152,53 @@ def test_a_line_holding_a_figure_is_kept() -> None:
     assert supporting_citations("Prices rise after $5 million.", both, PickyModels("raise")) == both
 
 
+ASSETS = Passage(
+    3,
+    2026,
+    "15",
+    "Long-lived assets by country.",
+    True,
+    ("Jan 25, 2026 | Jan 26, 2025", "Long-lived assets: | (In millions)", "Israel | 1,471 | 840"),
+)
+INCOME = Passage(
+    4,
+    2026,
+    "7",
+    "Fiscal Year 2026 Summary",
+    True,
+    (
+        "Jan 25, 2026 | Jan 26, 2025 | Change",
+        "($ in millions, except per share data)",
+        "Net income | $120,067 | $72,880 | Up 65%",
+        "Other income | 12",
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("text", "citation", "expected"),
+    [
+        ("The number of staff in Israel is 840 million.", Citation(ASSETS, 2), False),
+        ("Long-lived assets in Israel were $840 million in 2025.", Citation(ASSETS, 2), True),
+        ("Long-lived assets in Israel were $840 million in 2026.", Citation(ASSETS, 2), False),
+        ("The net income for fiscal year 2026 was $120,067 million.", Citation(INCOME, 2), True),
+        ("Net income was $120.067 billion in fiscal 2026.", Citation(INCOME, 2), True),
+        ("Net income for fiscal year 2026 was $72,880 million.", Citation(INCOME, 2), False),
+        ("Net income rose 65% in fiscal 2026.", Citation(INCOME, 2), True),
+        (
+            "Net income rose from $72,880 million in 2025 to $120,067 million in 2026.",
+            Citation(INCOME, 2),
+            True,
+        ),
+        ("Other income was $12 million in 2025.", Citation(INCOME, 3), False),  # which year is unclear
+    ],
+)
+def test_a_table_figure_needs_the_right_row_and_year(
+    models: FakeModels, text: str, citation: Citation, expected: bool
+) -> None:
+    assert bool(supporting_citations(text, [citation], models)) is expected
+
+
 def test_a_repeated_statement_is_shown_once_with_all_its_sources(models: FakeModels) -> None:
     other = Passage(2, 2026, "1A", "Trade", False, ("Tariffs cost us $5 million.",))
     same = [{"text": "Tariffs cost money.", "lines": [1]}, {"text": "tariffs cost money", "lines": [3]}]

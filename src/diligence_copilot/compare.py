@@ -39,17 +39,10 @@ _ROUTINE = re.compile(
     r"december|fiscal|year|years|first|second|third|fourth|quarter|ended|and|the|of|in|a|an|or|,)$",
     re.I,
 )
-_HEDGE = re.compile(r"\b(could|may|might|would|if)\b", re.I)
-_HAPPENS = re.compile(r"\b(has|have|had|was|were|is|are)\b", re.I)
+_HEDGE = re.compile(r"\b(could|may|might)\b", re.I)
+_HAPPENS = re.compile(r"\b(has|have|had|is|are)\b", re.I)
 _DENIED = re.compile(r"\b(not|no|never)\b", re.I)
 _PERCENT = re.compile(r"\d[\d.,]*%")
-_HAPPENED = re.compile(
-    r"\b(?:has|have|had|was|were)\s+(?:\w+ly\s+)?(?:been\s+)?(?:adversely\s+|negatively\s+)?"
-    r"(?:experienced|been|incurred|received|imposed|announced|resulted|affected|impacted|reduced|"
-    r"delayed|required|restricted|filed|subject|named|begun|led|increased|decreased|declined|lost)\b"
-    r"|\bwe (?:experienced|incurred|recorded|received|lost|recognized)\b",
-    re.I,
-)
 
 
 @dataclass(frozen=True)
@@ -114,7 +107,7 @@ def compare(old: Sequence[Block], new: Sequence[Block], section: str, embed: Emb
                 pieces,
                 len(changed),
                 _first_mentions(after[j].text, inserted, old_words),
-                _became_real(before[i].text, after[j].text) or _hedge_replaced(pieces),
+                _became_real(pieces),
             )
         )
 
@@ -291,29 +284,12 @@ def _first_mentions(text: str, changed: str, other_words: set[str]) -> list[str]
     return list(names)
 
 
-def _became_real(old: str, new: str) -> bool:
-    """True when a sentence about what could happen now says that it did.
-
-    This compares matching sentences, not whole paragraphs, so "may" in one place and "have been" in
-    another don't count.
-    """
-    old_sentences = split_sentences(old)
-    for sentence in split_sentences(new):
-        if not _HAPPENED.search(sentence):
-            continue
-        words = set(_normal(sentence).split())
-        for earlier in old_sentences:
-            earlier_words = set(_normal(earlier).split())
-            overlap = len(words & earlier_words) / max(1, min(len(words), len(earlier_words)))
-            if overlap >= 0.6 and _HEDGE.search(earlier) and not _HAPPENED.search(earlier):
-                return True
-    return False
-
-
-def _hedge_replaced(pieces: Sequence[Piece]) -> bool:
+def _became_real(pieces: Sequence[Piece]) -> bool:
     """True when an edit swaps "may" or "could" for words that say it happens, as in "has" or "is".
 
-    Only short edits count: in a rewritten passage the two words need not be about the same thing.
+    Only short edits within one sentence count. In a rewritten passage the two words need not be about the
+    same thing. "Was" and "were" don't count: they often belong to a description, as in "defects we were
+    unable to detect".
     """
     return any(
         before.op == "dropped"
@@ -324,5 +300,6 @@ def _hedge_replaced(pieces: Sequence[Piece]) -> bool:
         and _HAPPENS.search(after.text) is not None
         and not _HAPPENS.search(before.text)
         and not _DENIED.search(after.text)
+        and len(split_sentences(before.text)) == len(split_sentences(after.text)) == 1
         for before, after in pairwise(pieces)
     )

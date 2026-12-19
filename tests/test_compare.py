@@ -104,6 +104,8 @@ def test_months_are_not_names() -> None:
         ("may", "could", False),
         ("may", "has not and may not", False),
         ("has had to and could", "has had to and may", False),
+        ("that may be in place pays", "that were in place pays", False),
+        ("adds costs. Others may push", "adds costs to us. Rivals are pushing", False),
     ],
 )
 def test_wording_that_says_a_risk_is_now_happening(before: str, after: str, expected: bool) -> None:
