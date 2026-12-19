@@ -117,6 +117,8 @@ also used while fixing problems, so expect somewhat lower scores on new companie
   all 10 flags it raises on these five companies look right, but that is the data it was tightened on.
 - Search struggles when your words differ from the report's, such as "workers" for "employees".
 - The entailment check is itself a model and can be wrong. That is why the quoted lines are always shown.
+- It is made for your own computer. There are no accounts, so anyone who can open the site can use your language
+  model. It answers four questions at a time and turns further ones away.
 - It is a reading aid, not investment advice. The filings are the only authority.
 
 ## Tests

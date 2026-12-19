@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import logging
 import os
 import time
 from pathlib import Path
@@ -56,6 +57,7 @@ def main() -> None:
     ready = load_all(args.data / "index", models)
     if not ready:
         parser.error("nothing is prepared yet. Run: diligence-copilot build")
+    logging.basicConfig(format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     language_model = ChatModel(
         os.environ.get("LLM_BASE_URL", "http://127.0.0.1:8080/v1"),
         os.environ.get("LLM_API_KEY", ""),

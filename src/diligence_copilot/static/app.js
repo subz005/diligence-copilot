@@ -7,6 +7,7 @@ const LONG_RUN = 40; // unchanged words shown before the middle is folded away
 const $ = (selector) => document.querySelector(selector);
 
 let company = null;
+let wanted = null;
 let filter = "all";
 let shown = PAGE;
 
@@ -206,7 +207,11 @@ $("#ask").addEventListener("submit", async (event) => {
 });
 
 async function open(ticker) {
-  company = await api(`/companies/${encodeURIComponent(ticker)}`);
+  wanted = ticker;
+  const loaded = await api(`/companies/${encodeURIComponent(ticker)}`);
+  if (wanted !== ticker) return; // another company was chosen while this one loaded
+  company = loaded;
+  $("#problem").hidden = true;
   filter = "all";
   shown = PAGE;
   document.title = `${company.name}: what did they change?`;
@@ -235,9 +240,9 @@ async function start() {
     return link;
   }));
   const route = () => {
-    const wanted = location.hash.slice(1);
-    const known = companies.some((c) => c.ticker === wanted);
-    return open(known ? wanted : companies[0].ticker);
+    const ticker = location.hash.slice(1);
+    const known = companies.some((c) => c.ticker === ticker);
+    return open(known ? ticker : companies[0].ticker);
   };
   window.addEventListener("hashchange", () => route().catch(fail));
   await route();

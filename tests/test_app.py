@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import re
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -12,7 +14,7 @@ from pydantic import ValidationError
 
 from conftest import FakeLanguageModel, FakeModels
 from diligence_copilot.answer import LanguageModelError
-from diligence_copilot.app import create_app
+from diligence_copilot.app import QUESTIONS_AT_ONCE, create_app
 from diligence_copilot.library import CompanyInfo, load_all, prepare, read_companies
 
 TOPICS = [
@@ -91,13 +93,43 @@ def test_when_the_language_model_is_down_the_comparison_still_works(
     assert client.get("/api/companies/ACME").status_code == 200
 
 
-def test_questions_are_checked(client: TestClient) -> None:
-    for question in ("", "x" * 401):
-        assert client.post("/api/companies/ACME/ask", json={"question": question}).status_code == 422
+@pytest.mark.parametrize("question", ['""', '"     "', f'"{"x" * 401}"', "null", r'"\ud800abc"'])
+def test_questions_are_checked(client: TestClient, question: str) -> None:
+    headers = {"content-type": "application/json"}
+    body = f'{{"question": {question}}}'
+    response = client.post("/api/companies/ACME/ask", content=body, headers=headers)
+    assert response.status_code == 422
+    assert response.json() == {"detail": "Ask a question of 3 to 400 characters."}
+
+
+def test_questions_beyond_the_limit_are_turned_away(
+    client: TestClient, language_model: FakeLanguageModel, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    release = threading.Event()
+
+    def wait(*_: object, **__: object) -> str:
+        release.wait(10)
+        return '{"answered": false, "statements": []}'
+
+    monkeypatch.setattr(language_model, "ask", wait)
+
+    def ask(_: int) -> int:
+        status = client.post("/api/companies/ACME/ask", json={"question": "tariffs?"}).status_code
+        if status == 503:
+            release.set()
+        return status
+
+    with ThreadPoolExecutor(QUESTIONS_AT_ONCE + 1) as pool:
+        statuses = sorted(pool.map(ask, range(QUESTIONS_AT_ONCE + 1)))
+    assert statuses == [200] * QUESTIONS_AT_ONCE + [503]
+    assert ask(0) == 200
 
 
 def test_pages_are_served_with_a_content_policy(client: TestClient) -> None:
     page = client.get("/")
+    assert client.get("/healthz").status_code == 200
+    assert "frame-ancestors 'none'" in page.headers["content-security-policy"]
+    assert page.headers["cache-control"] == "no-cache"
     assert "default-src 'none'" in page.headers["content-security-policy"]
     for name in ("app.js", "style.css", "icon.svg"):
         assert client.get(f"/static/{name}").status_code == 200

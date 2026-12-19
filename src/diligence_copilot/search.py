@@ -175,7 +175,8 @@ class SearchIndex:
         named = {int(y) for y in _YEAR_PHRASE.findall(query)} & {int(y) for y in self._years}
         if year is None and len(named) == 1:
             (year,) = named
-            query = _YEAR_PHRASE.sub("", query)
+            rest = _YEAR_PHRASE.sub("", query)
+            query = rest if tokens(rest) else query
         allowed = np.ones(len(self.passages), bool) if year is None else self._years == year
         rankings = []
         if mode != "meaning":

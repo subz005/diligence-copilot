@@ -81,9 +81,9 @@ class ChatModel:
                 temperature=0,
                 **options,  # type: ignore[call-overload]
             )
+            return str(reply.choices[0].message.content or "")
         except Exception as error:
             raise LanguageModelError(f"{type(error).__name__}: {error}") from error
-        return str(reply.choices[0].message.content or "")
 
 
 class _Statement(BaseModel):

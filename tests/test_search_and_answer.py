@@ -1,13 +1,16 @@
 from __future__ import annotations
 
 import json
+import threading
 from collections.abc import Sequence
+from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import numpy as np
 import pytest
 
 from conftest import FakeLanguageModel, FakeModels
 from diligence_copilot.answer import (
+    ChatModel,
     Citation,
     LanguageModelError,
     answer_question,
@@ -91,6 +94,33 @@ def test_a_year_neither_report_covers_is_kept_as_a_search_word() -> None:
         "What happened in 1993?", mode="keyword"
     )
     assert found[0].text == "Founded in 1993."
+
+
+def test_a_question_that_is_only_a_year_still_searches() -> None:
+    found = index("Results for 2025.", "We may lose customers.", years=(2025, 2025))
+    assert found.search("2025", mode="keyword")[0].text == "Results for 2025."
+
+
+@pytest.mark.parametrize("reply", [{"choices": []}, {"choices": None}, "<html>", {"error": "x"}])
+def test_an_unusable_reply_is_a_language_model_error(reply: object) -> None:
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self) -> None:
+            self.rfile.read(int(self.headers["content-length"]))
+            body = json.dumps(reply).encode()
+            self.send_response(200)
+            self.send_header("content-type", "application/json")
+            self.send_header("content-length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *_: object) -> None: ...
+
+    with HTTPServer(("127.0.0.1", 0), Handler) as server:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        model = ChatModel(f"http://127.0.0.1:{server.server_port}/v1", "", "m")
+        with pytest.raises(LanguageModelError):
+            model.ask("rules", "prompt", None, 10)
+        server.shutdown()
 
 
 def test_question_with_no_matching_words_does_not_crash() -> None:
