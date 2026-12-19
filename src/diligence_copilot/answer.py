@@ -34,6 +34,7 @@ _FILLER = frozenset(
 _SCALE = {"thousand": 1e3, "million": 1e6, "billion": 1e9, "trillion": 1e12}
 _NUMBER = re.compile(r"(\d[\d,]*(?:\.\d+)?)(?:\s*(thousand|million|billion|trillion))?", re.I)
 _UNIT = re.compile(r"\bin (thousand|million|billion)s\b", re.I)
+_REASON = re.compile(r"\b(due to|because|driven by|caused|result of|thanks to)\b", re.I)
 _YEAR = re.compile(r"\b(?:19|20)\d\d\b")
 
 ANSWER_RULES = """You answer questions about a company's annual reports for someone who is not an expert.
@@ -179,6 +180,8 @@ def _row_backs(text: str, citation: Citation) -> bool:
 
     Entailment models are trained on sentences and can't read tables, so this compares words and columns.
     """
+    if _REASON.search(text):
+        return False  # a row holds figures, never the reason for them
     passage = citation.passage
     label, *cells = citation.quote.split(" | ")
     subject = {word for word in tokens(text) if not word[0].isdigit()} - _FILLER

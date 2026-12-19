@@ -58,7 +58,7 @@ NVDA:
     - How much did it pay to acquire Netflix?
     - What is the chief executive's home address?
     - How many stores does it have in Canada?
-# Written after the last change to the prompt and the checks, and never used to adjust them.
+# Written after the NVIDIA questions had been used for tuning. Search was later adjusted with these too.
 MSFT:
   answerable:
     - question: How many full-time staff did it have in June 2026?

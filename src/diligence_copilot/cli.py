@@ -43,6 +43,11 @@ def main() -> None:
         for company in companies:
             if args.ticker and company.ticker not in args.ticker:
                 continue
+            names = [f"{company.ticker}-{filing.year}.htm" for filing in company.filings]
+            missing = [name for name in names if not (args.data / "filings" / name).exists()]
+            if missing:
+                print(f"{company.ticker}: skipped, no {' or '.join(missing)} in {args.data / 'filings'}")
+                continue
             start = time.perf_counter()
             counts = prepare(company, args.data / "filings", args.data / "index", models)
             print(f"{company.ticker}: {counts} in {time.perf_counter() - start:.0f}s", flush=True)

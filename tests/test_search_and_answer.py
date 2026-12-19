@@ -202,6 +202,7 @@ INCOME = Passage(
         ("Net income was $120.067 billion in fiscal 2026.", Citation(INCOME, 2), True),
         ("Net income for fiscal year 2026 was $72,880 million.", Citation(INCOME, 2), False),
         ("Net income rose 65% in fiscal 2026.", Citation(INCOME, 2), True),
+        ("Net income rose due to other income of $120,067 million.", Citation(INCOME, 2), False),
         (
             "Net income rose from $72,880 million in 2025 to $120,067 million in 2026.",
             Citation(INCOME, 2),

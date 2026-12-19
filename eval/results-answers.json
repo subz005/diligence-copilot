@@ -1,10 +1,10 @@
 {
   "model": "smart",
   "totals": {
-    "right": 8,
-    "silent but should answer": 6,
-    "wrong or off topic": 2,
-    "rightly silent": 6
+    "right": 17,
+    "silent but should answer": 9,
+    "wrong or off topic": 3,
+    "rightly silent": 14
   },
   "answers": [
     {
@@ -13,12 +13,11 @@
       "outcome": "right",
       "shown": [
         "As of the end of fiscal year 2026, the company had approximately 42,000 employees.",
-        "In fiscal year 2026, the company employed 31,000 people in research and development positions.",
-        "In fiscal year 2026, the company employed 11,000 people in sales, marketing, operations, and administrative positions.",
-        "In fiscal year 2026, the company had a total workforce of 42,000 employees across 38 countries."
+        "The company employed 31,000 people in research and development positions.",
+        "The company employed 11,000 people in sales, marketing, operations, and administrative positions."
       ],
       "removed": 0,
-      "seconds": 75
+      "seconds": 46
     },
     {
       "company": "NVDA",
@@ -26,27 +25,29 @@
       "outcome": "silent but should answer",
       "shown": [],
       "removed": 0,
-      "seconds": 39
+      "seconds": 21
     },
     {
       "company": "NVDA",
       "question": "Who runs the company?",
       "outcome": "right",
       "shown": [
-        "Jen-Hsun Huang runs the company."
+        "Jen-Hsun Huang runs the company.",
+        "Jen-Hsun Huang has served as President since 1993.",
+        "Jen-Hsun Huang is also a member of the Board of Directors."
       ],
       "removed": 0,
-      "seconds": 47
+      "seconds": 30
     },
     {
       "company": "NVDA",
       "question": "How much did it spend buying back its own shares in fiscal 2026?",
       "outcome": "right",
       "shown": [
-        "In fiscal year 2026, the company repurchased 282 million shares for $40.4 billion."
+        "The company spent $40.4 billion buying back its own shares in fiscal 2026."
       ],
-      "removed": 2,
-      "seconds": 65
+      "removed": 1,
+      "seconds": 33
     },
     {
       "company": "NVDA",
@@ -55,8 +56,8 @@
       "shown": [
         "The company paid $974 million in cash dividends to shareholders in fiscal year 2026."
       ],
-      "removed": 0,
-      "seconds": 42
+      "removed": 1,
+      "seconds": 37
     },
     {
       "company": "NVDA",
@@ -64,54 +65,66 @@
       "outcome": "silent but should answer",
       "shown": [],
       "removed": 0,
-      "seconds": 28
+      "seconds": 23
     },
     {
       "company": "NVDA",
       "question": "Why did profitability per dollar of sales fall in fiscal 2026?",
       "outcome": "wrong or off topic",
       "shown": [
-        "The net effect on gross margin was an unfavorable impact of 2.6% in fiscal year 2026."
+        "The net effect on gross margin was an unfavorable impact of 2.6% in fiscal year 2026.",
+        "Provisions for inventory and excess inventory purchase obligations totaled $7.2 billion in fiscal year 2026.",
+        "Sales of previously reserved inventory and settlements of excess inventory purchase obligations resulted in a provision release of $1.5 billion in fiscal year 2026."
       ],
-      "removed": 1,
-      "seconds": 38
+      "removed": 0,
+      "seconds": 34
     },
     {
       "company": "NVDA",
       "question": "What did the unsold H20 chips cost the company?",
-      "outcome": "silent but should answer",
-      "shown": [],
-      "removed": 0,
-      "seconds": 25
+      "outcome": "right",
+      "shown": [
+        "The company incurred a $4.5 billion charge in the first quarter of fiscal year 2026 for excess inventory and purchase obligations associated with H20 chips."
+      ],
+      "removed": 2,
+      "seconds": 39
     },
     {
       "company": "NVDA",
       "question": "Which companies manufacture its silicon?",
       "outcome": "right",
       "shown": [
-        "The company uses foundries like Taiwan Semiconductor Manufacturing Company Limited and Samsung Electronics Co., Ltd. to produce its semiconductor wafers.",
+        "The company uses foundries like Taiwan Semiconductor Manufacturing Company Limited (TSMC) and Samsung Electronics Co., Ltd. (Samsung) to produce its semiconductor wafers.",
         "The company also purchases memory from SK Hynix Inc., Micron Technology, Inc., and Samsung.",
         "The company utilizes CoWoS technology for semiconductor packaging.",
         "The company engages with independent subcontractors and contract manufacturers such as Hon Hai Precision Industry Co., Ltd., Wistron Corporation, and Fabrinet to perform assembly, testing and packaging of its final products."
       ],
       "removed": 0,
-      "seconds": 54
+      "seconds": 41
     },
     {
       "company": "NVDA",
       "question": "Is the OpenAI deal final?",
-      "outcome": "silent but should answer",
-      "shown": [],
+      "outcome": "right",
+      "shown": [
+        "The company is finalizing an investment and partnership agreement with OpenAI.",
+        "There is no assurance that the company will enter into this agreement or complete the transaction."
+      ],
       "removed": 0,
-      "seconds": 40
+      "seconds": 34
     },
     {
       "company": "NVDA",
       "question": "What did it agree with Groq?",
-      "outcome": "silent but should answer",
-      "shown": [],
-      "removed": 1,
-      "seconds": 26
+      "outcome": "right",
+      "shown": [
+        "In December 2025, the company entered into a non-exclusive license agreement with Groq, Inc. for its language processing unit technology.",
+        "The company hired certain Groq employees as part of this agreement.",
+        "The company recorded $14.4 billion of goodwill and a $2.5 billion intangible asset related to this technology.",
+        "Total consideration for the deal consisted of $13.0 billion paid at closing and $4 billion payable within one year."
+      ],
+      "removed": 0,
+      "seconds": 38
     },
     {
       "company": "NVDA",
@@ -119,16 +132,14 @@
       "outcome": "silent but should answer",
       "shown": [],
       "removed": 0,
-      "seconds": 25
+      "seconds": 28
     },
     {
       "company": "NVDA",
       "question": "How many staff are in Israel?",
-      "outcome": "wrong or off topic",
-      "shown": [
-        "The number of staff in Israel is 840 million."
-      ],
-      "removed": 0,
+      "outcome": "silent but should answer",
+      "shown": [],
+      "removed": 2,
       "seconds": 30
     },
     {
@@ -136,11 +147,10 @@
       "question": "What part of sales came from abroad in fiscal 2026?",
       "outcome": "right",
       "shown": [
-        "In fiscal year 2026, 31% of revenue came from sales outside the United States.",
-        "In fiscal year 2026, 31% of revenue came from sales to customers headquartered outside of the United States."
+        "The company generated 31% of its revenue from sales outside the United States in fiscal year 2026."
       ],
-      "removed": 0,
-      "seconds": 32
+      "removed": 1,
+      "seconds": 28
     },
     {
       "company": "NVDA",
@@ -153,17 +163,15 @@
         "The company believes its existing facilities are in good condition and suitable for business operations."
       ],
       "removed": 0,
-      "seconds": 37
+      "seconds": 34
     },
     {
       "company": "NVDA",
       "question": "What was net income in fiscal 2026?",
-      "outcome": "right",
-      "shown": [
-        "The net income for fiscal year 2026 was $120,067 million."
-      ],
+      "outcome": "silent but should answer",
+      "shown": [],
       "removed": 0,
-      "seconds": 29
+      "seconds": 13
     },
     {
       "company": "NVDA",
@@ -171,7 +179,7 @@
       "outcome": "rightly silent",
       "shown": [],
       "removed": 0,
-      "seconds": 22
+      "seconds": 24
     },
     {
       "company": "NVDA",
@@ -187,7 +195,7 @@
       "outcome": "rightly silent",
       "shown": [],
       "removed": 0,
-      "seconds": 28
+      "seconds": 21
     },
     {
       "company": "NVDA",
@@ -195,7 +203,7 @@
       "outcome": "rightly silent",
       "shown": [],
       "removed": 0,
-      "seconds": 35
+      "seconds": 25
     },
     {
       "company": "NVDA",
@@ -203,7 +211,7 @@
       "outcome": "rightly silent",
       "shown": [],
       "removed": 0,
-      "seconds": 34
+      "seconds": 28
     },
     {
       "company": "NVDA",
@@ -211,7 +219,197 @@
       "outcome": "rightly silent",
       "shown": [],
       "removed": 0,
+      "seconds": 13
+    },
+    {
+      "company": "MSFT",
+      "question": "How many full-time staff did it have in June 2026?",
+      "outcome": "right",
+      "shown": [
+        "The company employed approximately 223,000 full-time staff as of June 30, 2026."
+      ],
+      "removed": 0,
+      "seconds": 30
+    },
+    {
+      "company": "MSFT",
+      "question": "How fast did Azure sales grow in fiscal 2026?",
+      "outcome": "wrong or off topic",
+      "shown": [
+        "Azure revenue is mainly affected by infrastructure-as-a-service and platform-as-a-service consumption-based services."
+      ],
+      "removed": 3,
+      "seconds": 39
+    },
+    {
+      "company": "MSFT",
+      "question": "How big is its stake in OpenAI?",
+      "outcome": "wrong or off topic",
+      "shown": [
+        "The company has made total funding commitments of $13 billion for its OpenAI investment."
+      ],
+      "removed": 2,
+      "seconds": 35
+    },
+    {
+      "company": "MSFT",
+      "question": "What tax rate did it effectively pay in fiscal 2026?",
+      "outcome": "right",
+      "shown": [
+        "The company's effective tax rate for fiscal year 2026 was 19.4%.",
+        "This rate was lower than the U.S. federal statutory rate of 21.0%.",
+        "The difference was primarily due to Ireland's lower statutory tax rate of 2.6%."
+      ],
+      "removed": 0,
+      "seconds": 32
+    },
+    {
+      "company": "MSFT",
+      "question": "How many tractors did it sell?",
+      "outcome": "rightly silent",
+      "shown": [],
+      "removed": 0,
+      "seconds": 18
+    },
+    {
+      "company": "MSFT",
+      "question": "Which airline does it own?",
+      "outcome": "rightly silent",
+      "shown": [],
+      "removed": 0,
+      "seconds": 20
+    },
+    {
+      "company": "TSLA",
+      "question": "How many people did it employ at the end of 2025?",
+      "outcome": "right",
+      "shown": [
+        "The company employed 134,785 people worldwide at the end of 2025."
+      ],
+      "removed": 0,
+      "seconds": 28
+    },
+    {
+      "company": "TSLA",
+      "question": "When did its driverless taxi service start?",
+      "outcome": "right",
+      "shown": [
+        "The company launched its autonomous ride-hailing service in 2025.",
+        "The company launched its Robotaxi service in June 2025."
+      ],
+      "removed": 1,
+      "seconds": 30
+    },
+    {
+      "company": "TSLA",
+      "question": "Has it sold any humanoid robots yet?",
+      "outcome": "silent but should answer",
+      "shown": [],
+      "removed": 0,
+      "seconds": 23
+    },
+    {
+      "company": "TSLA",
+      "question": "How many smartphones did it sell?",
+      "outcome": "rightly silent",
+      "shown": [],
+      "removed": 0,
+      "seconds": 5
+    },
+    {
+      "company": "TSLA",
+      "question": "Who won the football world cup?",
+      "outcome": "rightly silent",
+      "shown": [],
+      "removed": 0,
+      "seconds": 4
+    },
+    {
+      "company": "META",
+      "question": "How much will it spend on infrastructure and equipment in 2026?",
+      "outcome": "right",
+      "shown": [
+        "The company plans to spend approximately $115 billion to $135 billion on capital expenditures in 2026."
+      ],
+      "removed": 2,
+      "seconds": 35
+    },
+    {
+      "company": "META",
+      "question": "How many people use its apps every day?",
+      "outcome": "right",
+      "shown": [
+        "The average number of daily active people for the Family of Apps in December 2025 was 3.58 billion.",
+        "The average number of daily active people for the Family of Apps in December 2024 was 3.35 billion."
+      ],
+      "removed": 0,
+      "seconds": 23
+    },
+    {
+      "company": "META",
+      "question": "What is Threads?",
+      "outcome": "right",
+      "shown": [
+        "Threads is an application for text-based updates and public conversations where communities come together to discuss topics of interest."
+      ],
+      "removed": 2,
+      "seconds": 33
+    },
+    {
+      "company": "META",
+      "question": "How many cars does it make each year?",
+      "outcome": "rightly silent",
+      "shown": [],
+      "removed": 0,
+      "seconds": 21
+    },
+    {
+      "company": "META",
+      "question": "What does it charge for hotel rooms?",
+      "outcome": "rightly silent",
+      "shown": [],
+      "removed": 0,
       "seconds": 15
+    },
+    {
+      "company": "AMZN",
+      "question": "How many workers did it have at the end of 2025?",
+      "outcome": "silent but should answer",
+      "shown": [],
+      "removed": 0,
+      "seconds": 22
+    },
+    {
+      "company": "AMZN",
+      "question": "How quickly did the cloud business grow in 2025?",
+      "outcome": "silent but should answer",
+      "shown": [],
+      "removed": 0,
+      "seconds": 23
+    },
+    {
+      "company": "AMZN",
+      "question": "What did the case with the American trade regulator cost?",
+      "outcome": "silent but should answer",
+      "shown": [],
+      "removed": 2,
+      "seconds": 30
+    },
+    {
+      "company": "AMZN",
+      "question": "How many oil wells does it operate?",
+      "outcome": "rightly silent",
+      "shown": [],
+      "removed": 0,
+      "seconds": 16
+    },
+    {
+      "company": "AMZN",
+      "question": "What is the name of the founder's dog?",
+      "outcome": "rightly silent",
+      "shown": [],
+      "removed": 0,
+      "seconds": 36
     }
   ]
 }
