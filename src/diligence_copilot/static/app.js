@@ -132,26 +132,8 @@ function changeItem(change) {
       toggle.textContent = folded ? "Show full passage" : "Show only the edits";
     });
     actions.append(toggle);
+    item.append(actions);
   }
-  const explain = button("Explain in plain words", "link", async () => {
-    explain.disabled = true;
-    explain.textContent = "Reading the passage…";
-    const box = el("p", undefined, "explanation");
-    try {
-      const { explanation } = await api(`/companies/${company.ticker}/changes/${change.id}/explain`, { method: "POST" });
-      box.append(explanation || "The model's explanation used a figure that isn't in the passage, so it isn't shown.");
-      if (explanation) box.append(el("small", "Written by a language model. The marked text above is the filing's own."));
-      explain.remove();
-    } catch (error) {
-      box.textContent = error.message;
-      explain.disabled = false;
-      explain.textContent = "Explain in plain words";
-      item.querySelector(".explanation")?.remove();
-    }
-    item.append(box);
-  });
-  actions.append(explain);
-  item.append(actions);
   return item;
 }
 

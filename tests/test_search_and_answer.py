@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 from collections.abc import Sequence
-from typing import Any
 
 import numpy as np
 import pytest
@@ -12,10 +11,8 @@ from diligence_copilot.answer import (
     Citation,
     LanguageModelError,
     answer_question,
-    explain_change,
     supporting_citations,
 )
-from diligence_copilot.compare import compare
 from diligence_copilot.filing import Block
 from diligence_copilot.search import PASSAGE_WORDS, Bm25, Mode, Passage, SearchIndex, make_passages, tokens
 
@@ -238,18 +235,3 @@ def test_no_answer(models: FakeModels) -> None:
 def test_a_cut_off_reply_is_an_error_not_an_answer(models: FakeModels) -> None:
     with pytest.raises(LanguageModelError):
         answer_question("?", [TEXT], FakeLanguageModel('{"answered": true, "stat'), models)
-
-
-@pytest.mark.parametrize(
-    ("sentence", "expected"),
-    [
-        ("Tariffs now cost 10%.", "Tariffs now cost 10%."),
-        ("Tariffs now cost 15%.", None),
-        ("This sentence was cut", None),
-    ],
-)
-def test_explanations_may_not_invent_figures(models: FakeModels, sentence: str, expected: Any) -> None:
-    old = [Block(0, "1A", "", "text", "Tariffs might add a cost of 5% to many of our products.")]
-    new = [Block(0, "1A", "", "text", "Tariffs now add a cost of 10% to many of our products.")]
-    (change,) = compare(old, new, "1A", models.embed)
-    assert explain_change(change, FakeLanguageModel(sentence)) == expected

@@ -16,7 +16,6 @@ from .answer import (
     LanguageModelError,
     SupportChecker,
     answer_question,
-    explain_change,
 )
 from .compare import Change
 from .library import Company
@@ -89,7 +88,6 @@ def _citation(citation: Citation, company: Company) -> dict[str, Any]:
 def create_app(companies: dict[str, Company], models: LocalModels, language_model: LanguageModel) -> FastAPI:
     app = FastAPI(title="Diligence copilot")
     app.state.companies = companies
-    explanations: dict[tuple[str, int], str | None] = {}
 
     @app.middleware("http")
     async def security_headers(request: Request, call_next: Any) -> Response:
@@ -111,19 +109,7 @@ def create_app(companies: dict[str, Company], models: LocalModels, language_mode
             "changes": [_change(number, change) for number, change in enumerate(company.changes)],
         }
 
-    # These two are plain functions on purpose: they take seconds, and FastAPI runs them in threads.
-    @app.post("/api/companies/{ticker}/changes/{number}/explain")
-    def explain(company: CompanyDep, number: int) -> dict[str, str | None]:
-        if not 0 <= number < len(company.changes):
-            raise HTTPException(404, "There is no such change.")
-        key = (company.info.ticker, number)
-        if key not in explanations:
-            try:
-                explanations[key] = explain_change(company.changes[number], language_model)
-            except LanguageModelError as error:
-                raise HTTPException(503, _MODEL_DOWN) from error
-        return {"explanation": explanations[key]}
-
+    # A plain function on purpose: it takes seconds, and FastAPI runs it in a thread.
     @app.post("/api/companies/{ticker}/ask")
     def ask(company: CompanyDep, body: Question) -> dict[str, Any]:
         passages = company.index.search(body.question, limit=PASSAGES_PER_QUESTION)

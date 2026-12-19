@@ -83,21 +83,11 @@ def test_asking(client: TestClient, language_model: FakeLanguageModel) -> None:
     assert (citation["year"], citation["url"]) == (2025, "https://www.sec.gov/new.htm")
 
 
-def test_explanations_are_made_once(client: TestClient, language_model: FakeLanguageModel) -> None:
-    language_model.reply = "Tariffs now raise costs by 10%."
-    for _ in range(2):
-        response = client.post("/api/companies/ACME/changes/0/explain")
-        assert response.json() == {"explanation": "Tariffs now raise costs by 10%."}
-    assert len(language_model.prompts) == 1
-    assert client.post("/api/companies/ACME/changes/99/explain").status_code == 404
-
-
 def test_when_the_language_model_is_down_the_comparison_still_works(
     client: TestClient, language_model: FakeLanguageModel
 ) -> None:
     language_model.error = LanguageModelError("down")
     assert client.post("/api/companies/ACME/ask", json={"question": "tariffs?"}).status_code == 503
-    assert client.post("/api/companies/ACME/changes/0/explain").status_code == 503
     assert client.get("/api/companies/ACME").status_code == 200
 
 

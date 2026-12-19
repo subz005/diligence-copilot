@@ -53,8 +53,6 @@ ins { color: var(--new); text-decoration: underline; text-decoration-thickness: 
 del { color: var(--gone); text-decoration: line-through; text-decoration-thickness: 1px; }
 .skip { color: var(--soft); }
 .actions { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 12px; font-size: 15px; }
-.explanation { margin: 12px 0 0; padding: 10px 14px; background: var(--tint); border-radius: 6px; }
-.explanation small { display: block; color: var(--soft); }
 #more { margin: 24px 0; }
 #problem { margin-top: 60px; }
 footer { margin-top: 56px; padding-bottom: 40px; color: var(--soft); font-size: 14px; }

@@ -1,4 +1,4 @@
-"""Answers questions and explains changes, and checks every statement before showing it.
+"""Answers questions, and checks every statement before showing it.
 
 The model never writes a quotation. It sees numbered lines from the filings and says which lines back
 each statement, so a quotation is always the filing's own words. A statement is then kept only if:
@@ -21,7 +21,6 @@ from openai import OpenAI
 from openai.types.chat import ChatCompletionMessageParam
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from .compare import Change
 from .search import Passage, tokens
 
 SUPPORT_THRESHOLD = 0.5
@@ -43,10 +42,6 @@ Write one to four short statements in plain words. For each, list the numbers of
 Copy figures exactly as the lines give them, and say which year a figure belongs to.
 If the lines answer only part of the question, say that part. If none of them is about what was asked, set
 "answered" to false and leave "statements" empty."""
-
-EXPLAIN_RULES = """You explain to someone who is not an expert how one passage of a company's annual report
-changed from one year to the next. Write one sentence of at most 35 words, in plain words, saying what is
-different. Use only what the passage says. Do not guess why it changed and do not give advice."""
 
 
 class LanguageModelError(Exception):
@@ -227,20 +222,3 @@ def _scaled(values: set[float], table: Passage) -> set[float]:
     """The values, and the values in full: a table states its units once, as in "(in millions)"."""
     unit = _UNIT.search(table.searchable)
     return values | ({round(v * _SCALE[unit.group(1).lower()], 4) for v in values} if unit else set())
-
-
-def explain_change(change: Change, model: LanguageModel) -> str | None:
-    """One plain sentence about a change, or None if the model used a number the passage lacks."""
-    if change.kind == "reworded" and change.old and change.new:
-        prompt = f"Last year:\n{change.old.text[:2500]}\n\nThis year:\n{change.new.text[:2500]}"
-        evidence = f"{change.old.text} {change.new.text}"
-    else:
-        block = change.new or change.old
-        if block is None:
-            raise ValueError("a change needs at least one side")
-        label = "New this year" if change.kind == "added" else "Removed this year"
-        prompt, evidence = f"{label}:\n{block.text[:2500]}", block.text
-    sentence = model.ask(EXPLAIN_RULES, prompt, None, max_tokens=120).strip()
-    if not sentence.endswith((".", "!")) or not numbers_in(sentence) <= numbers_in(evidence):
-        return None
-    return sentence
